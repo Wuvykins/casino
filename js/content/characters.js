@@ -35,15 +35,41 @@ export const CHARACTERS = [
     id: 'nic', real: true, name: 'Nic', tagline: "Doesn't call without the goods", color: '#8a3b2a',
     persona: { skill: 0.9, tight: 0.8, aggro: 0.6, bluff: 0.15, tilt: 0.1 , cribSkill: 0.45},
     lines: {
-      fold: ['Not with that.', 'Nope.', 'I\'ll pass.'],
-      call: ['I\'ve got enough to see it.', 'Call.'],
-      raise: ['Let\'s see where you\'re at.', 'Raise.'],
-      winBig: ['Told you I had it.', 'That\'s the one.'],
-      caughtBluff: ['Had to try it once.'],
-      hurry: ['Take your time. Not that much time.'],
-      beSmart: ['Be smart.'],   // heads-up with you, betting, and his hand is going to win (holdemTable.maybeBeSmart)
-      brutal: ['That sucks.', 'Brutal.'],   // you bet big and lost at showdown (holdemTable.sympathy)
-      hateToSee: ['You hate to see it.'],   // same moment, when Freddy's at the table: Freddy answers 'You really do.'
+      // recorded by Nic (assets/voice/nic/); farkle and cribbage game-loss weren't recorded, so those use the stock text
+      fold: [{ text: "Not with that.", file: '07-fold-1.mp3' }, { text: "Nope.", file: '08-fold-2.mp3' }, { text: "I'll pass.", file: '09-fold-3.mp3' }],
+      check: [{ text: "Check.", file: '10-check-1.mp3' }, { text: "I'll check.", file: '11-check-2.mp3' }],
+      call: [{ text: "Call.", file: '12-call-1.mp3' }, { text: "I've got enough to see it.", file: '13-call-2.mp3' }],
+      raise: [{ text: "Raise.", file: '14-raise-1.mp3' }, { text: "Let's see where you're at.", file: '15-raise-2.mp3' }],
+      allin: [{ text: "All in.", file: '16-allin-1.mp3' }, { text: "I'm all in. Your move.", file: '17-allin-2.mp3' }],
+      greet: [{ text: "Alright, let's see what you got.", file: '05-greet-1.mp3' }, { text: "Deal 'em.", file: '06-greet-2.mp3' }],
+      winSmall: [{ text: "I'll take it.", file: '18-winsmall-1.mp3' }, { text: "Thank you.", file: '19-winsmall-2.mp3' }],
+      winBig: [{ text: "Told you I had it.", file: '20-winbig-1.mp3' }, { text: "That's the one.", file: '21-winbig-2.mp3' }],
+      lose: [{ text: "Nice hand.", file: '22-lose-1.mp3' }, { text: "Fair enough.", file: '23-lose-2.mp3' }],
+      loseBig: [{ text: "Well, that's not ideal.", file: '24-losebig.mp3' }],
+      badBeat: [{ text: "Wow, you've got to be kidding me.", file: '25-badbeat.mp3' }],
+      caughtBluff: [{ text: "Had to try it once.", file: '26-caughtbluff.mp3' }],
+      hurry: [{ text: "Take your time. Just, you know, not this much time.", file: '27-hurry-1.mp3' }, { text: "Any day. Come on, Dad.", file: '28-hurry-2.mp3' }],
+      bustOut: [{ text: "Well, I'm out.", file: '29-bustout.mp3' }],
+      rebuy: [{ text: "Run it back.", file: '30-rebuy.mp3' }],
+      playerWin: [{ text: "Good hand. I'll get you next time.", file: '31-playerwin.mp3' }],
+      playerBust: [{ text: "Sorry, Dad. You have to go see Ken.", file: '32-playerbust.mp3' }],
+      taunt: [{ text: "You sure about that?", file: '33-taunt.mp3' }],
+      idle: [{ text: "Patience. Wait for a good one.", file: '34-idle.mp3' }],
+      hit: [{ text: "Hit.", file: '35-hit.mp3' }],
+      stand: [{ text: "I'll stand.", file: '36-stand.mp3' }],
+      double: [{ text: "Double.", file: '37-double.mp3' }],
+      split: [{ text: "Split.", file: '38-split.mp3' }],
+      bust: [{ text: "Fuck. Busted. Figures.", file: '39-bust.mp3' }],
+      blackjack: [{ text: "Blackjack!", file: '40-blackjack.mp3' }],
+      push: [{ text: "Push.", file: '41-push.mp3' }],
+      dealerBust: [{ text: "There it is!", file: '42-dealerbust.mp3' }],
+      cribGo: [{ text: "Go.", file: '43-cribgo.mp3' }],
+      cribGoodHand: [{ text: "Count 'em up.", file: '44-cribgoodhand.mp3' }],
+      cribBadHand: [{ text: "Nothing. Great.", file: '45-cribbadhand.mp3' }],
+      cribGameWin: [{ text: "Good game.", file: '46-cribgamewin.mp3' }],
+      beSmart: [{ text: "Be smart.", file: '01-besmart.mp3' }],   // heads-up with you, betting, and his hand is going to win (holdemTable.maybeBeSmart)
+      brutal: [{ text: "Oof, that sucks.", file: '02-brutal-1.mp3' }, { text: "Brutal.", file: '03-brutal-2.mp3' }],   // you bet big and lost at showdown (holdemTable.sympathy)
+      hateToSee: [{ text: "You hate to see it.", file: '04-hatetosee.mp3' }],   // same moment, when Freddy's at the table: Freddy answers 'You really do.'
     },
   },
   {
