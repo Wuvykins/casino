@@ -1085,3 +1085,8 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
   .wn-card .ccard.md { width: clamp(130px, 26vh, 180px); }
 }
 @media (prefers-reduced-motion: reduce) { .wn-panel, .wn-card { transition: none; transform: none !important; } }
+
+/* Settings → Check for updates, and the download pill while an update comes in */
+.build-tag .update-check { background: none; border: 0; padding: 4px 2px; color: var(--gold); font: inherit; letter-spacing: .04em; text-decoration: underline; cursor: pointer; }
+.build-tag .update-check:disabled { text-decoration: none; opacity: .8; cursor: default; }
+.update-pill { position: fixed; left: 50%; bottom: calc(10px + var(--safe-b, 0px)); transform: translateX(-50%); z-index: 90; background: rgba(6,20,13,.94); color: #f3e3b0; border: 1px solid rgba(230,195,106,.7); border-radius: 999px; padding: 6px 14px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.45); pointer-events: none; white-space: nowrap; }

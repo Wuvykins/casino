@@ -256,8 +256,19 @@ if ('serviceWorker' in navigator && window.self === window.top && (location.prot
   // A new build took over (the phone launched an old cached copy while the new one installed): reload once while we
   // are still on the intro so the new version shows on THIS launch instead of the next one; mid-game, just say so.
   let hadController = !!navigator.serviceWorker.controller;
+  // While an update downloads, a small pill shows how far along it is, so it's clear to leave the app open.
+  let pill = null;
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    const m = e.data || {};
+    if (m.type === 'sw-progress' && hadController && m.done < m.total) {
+      if (!pill) { pill = document.createElement('div'); pill.className = 'update-pill'; document.body.append(pill); }
+      pill.textContent = `Downloading update… ${Math.round((100 * m.done) / m.total)}% — keep the game open`;
+    }
+    if (m.type === 'sw-ready' && pill) { pill.textContent = 'Update ready'; setTimeout(() => { pill?.remove(); pill = null; }, 2500); }
+  });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) { hadController = true; return; }          // first install, nothing to swap
+    if (window.__reloadOnUpdate) { location.reload(); return; }     // asked for from Settings → Check for updates
     const splash = document.getElementById('splash');
     if (splash && !splash.classList.contains('out')) location.reload();
     else import('./ui/dom.js').then(({ toast }) => toast('Casino updated — the new version loads next time you open it.', 4000));

@@ -273,10 +273,22 @@ export function showSettings(root, ctx, opts = {}) {
               if (ok) { close(); document.dispatchEvent(new Event('casino:exit')); }
             } }, icon('exit'), h('span', {}, 'Exit Game')),
             h('button', { class: 'btn primary', onClick: () => close() }, 'Done')),
-          h('div', { class: 'build-tag' }, VERSION),   // which build this phone has (temporary, until the game is finished)
+          h('div', { class: 'build-tag' }, VERSION, ' · ', updateBtn),   // which build this phone has (temporary, until the game is finished)
         ]);
         nameIn.addEventListener('change', () => bank.setName(nameIn.value));
       };
+      // "Check for updates": asks the web for the newest build and, if this one is older, downloads it and restarts
+      const updateBtn = h('button', { class: 'linkish update-check', onClick: async () => {
+        audio.play('tap');
+        updateBtn.disabled = true; updateBtn.textContent = 'Checking…';
+        let latest = null;
+        try { const t = await (await fetch('js/version.js?fresh=' + Date.now(), { cache: 'no-store' })).text(); latest = (t.match(/'(v\d+)'/) || [])[1] || null; } catch (_) {}
+        if (!latest) { updateBtn.textContent = 'No internet — try again on Wi-Fi'; updateBtn.disabled = false; return; }
+        if (latest === VERSION) { updateBtn.textContent = 'Up to date ✓'; updateBtn.disabled = false; return; }
+        updateBtn.textContent = `Getting ${latest}…`;
+        window.__reloadOnUpdate = true;   // app.js restarts into the new build the moment it's ready
+        try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await reg.update(); else location.reload(); } catch (_) { location.reload(); }
+      } }, 'Check for updates');
       const renderRadio = () => {
         const title = h('div', { class: 'np-title' }), artist = h('div', { class: 'np-artist' });
         const label = h('div', { class: 'np-label' }, 'Now playing');
