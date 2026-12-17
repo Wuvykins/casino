@@ -68,7 +68,7 @@ const bank1 = await page.evaluate(() => JSON.parse(localStorage.getItem('casino.
 const tx = await page.evaluate(() => JSON.parse(localStorage.getItem('casino.save.v1')).transactions.slice(0, 3));
 console.log(`sng: ${hands} hands, ${acted} actions, result "${result}", bank ${bank0} -> ${bank1}`, JSON.stringify(tx));
 const delta = bank1 - bank0;
-if (![-200, 200, 600].includes(delta)) errors.push('unexpected bank delta ' + delta);
+if (![-200, 400, 1000].includes(delta)) errors.push('unexpected bank delta ' + delta);
 if (!result) errors.push('no tournament result modal');
 console.log(errors.length ? errors.join('\n') : 'no page errors');
 await browser.close(); server.close();
