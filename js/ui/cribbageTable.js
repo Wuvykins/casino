@@ -324,7 +324,9 @@ export class CribbageTable {
     await this.gameOver(game);
   }
 
-  stakeNote() { this.dealerTag.textContent = `${fmt$(this.table.stake)} a game`; }
+  stakeLine() { return `${fmt$(this.table.stake)} a game · win ${fmt$(this.table.stake * this.winPays())}`; }
+  winPays() { return this.table.winPays || 1; }
+  stakeNote() { this.dealerTag.textContent = this.stakeLine(); }
 
   async playHand(game) {
     this.checkpoint(game);   // closing the game from here resumes at this deal, same scores
@@ -436,7 +438,7 @@ export class CribbageTable {
     this.setActing(null);
   }
   renderDealerTag(game) {
-    this.dealerTag.textContent = `${this.poss(game.dealer)} crib · ${fmt$(this.table.stake)} a game`;
+    this.dealerTag.textContent = `${this.poss(game.dealer)} crib · ${this.stakeLine()}`;
     this.cribEl.classList.toggle('mine', game.dealer === HUMAN);
   }
   renderDeck(game) {
@@ -608,9 +610,12 @@ export class CribbageTable {
   async gameOver(game) {
     const r = game.result;
     const mult = 1 + r.skunk;
-    const amount = Math.min(this.table.stake * mult, r.loser === HUMAN ? this.stack : this.oppStack);
     const humanWon = r.winner === HUMAN;
-    if (humanWon) { this.stack += amount; this.oppStack -= amount; } else { this.stack -= amount; this.oppStack += amount; }
+    const pays = this.winPays();
+    // the loser always pays stake × multiple (capped at what they have); when you win, the house tops it up to winPays × that
+    const lost = Math.min(this.table.stake * mult, r.loser === HUMAN ? this.stack : this.oppStack);
+    const amount = humanWon ? this.table.stake * pays * mult : lost;
+    if (humanWon) { this.stack += amount; this.oppStack -= lost; } else { this.stack -= amount; this.oppStack += amount; }
     this.updateStacks();
     this.lastLoser = r.loser;
     const label = r.skunk === 2 ? 'Double skunk!' : r.skunk === 1 ? 'Skunk!' : null;
@@ -625,7 +630,7 @@ export class CribbageTable {
       title: humanWon ? 'You won!' : `${this.char.name} won`, dismissable: false,
       body: (el) => el.append(
         h('p', { class: 'big' }, `${game.scores[HUMAN]} – ${game.scores[this.opp]}`),
-        h('p', {}, label ? `${label} That pays ${mult}× the stake.` : 'Stake paid.'),
+        h('p', {}, humanWon ? `${label ? label + ' ' : ''}The house pays the winner ${pays * mult}× the stake.` : label ? `${label} That pays ${mult}× the stake.` : 'Stake paid.'),
         h('p', { class: humanWon ? 'pos' : 'neg' }, (humanWon ? '+' : '−') + fmt$(amount)),
       ),
       buttons: [{ label: 'Leave table', kind: 'ghost', value: 'leave' }, { label: 'Play again', kind: 'primary', value: 'again', disabled: this.leaving }],

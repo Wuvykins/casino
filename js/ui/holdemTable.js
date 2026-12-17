@@ -578,6 +578,7 @@ export class HoldemTable {
   // The text bubble always shows, and the recording plays too when the line has one.
   talk(seat, trigger, vars = {}, p = 1) {
     if (!seat?.char) return false;
+    if ((seat.out || seat.stack <= 0) && trigger !== 'bustOut' && trigger !== 'rebuy') return false;   // knocked out: they've nothing more to say
     const E0 = this.seatEls[seat.id]; if (E0 && Date.now() - (E0.spokeAt || 0) < 2200) return false;   // still saying the last thing
     if (!this.rng.chance(Math.min(1, p * (seat.char.persona?.chatty ?? 1)))) return false;
     const line = pickLine(seat.char, trigger, { player: this.human.name, ...vars }, this.rng);
@@ -711,12 +712,18 @@ export class HoldemTable {
     // table talk about the result
     const bigPot = humanNet >= this.game.bb * 25; // a big win for you, judged by what you gained
     for (const s of this.seats.slice(1)) {
+      if (s.out) continue;   // already knocked out: stays quiet
       const won = res.awards.some((a) => a.playerId === s.id && !a.refund);
       const rev = res.revealed.find((r) => r.playerId === s.id);
       const net = res.net[s.id] || 0;
       const bigForThem = net >= this.game.bb * 25;
       const tiltBefore = s.mood.tilt;
       updateMood(s.char.persona, s.mood, net, this.game.bb);
+      if (s.stack <= 0) {   // just busted: their bust-out line and nothing else
+        const E = this.seatEls[s.id]; if (E) E.spokeAt = 0;
+        this.talk(s, 'bustOut'); this.updateSeat(s);
+        continue;
+      }
       const tiltedNow = tiltBefore < 0.5 && s.mood.tilt >= 0.5 && !won && this.talk(s, 'tilted', {}, 0.9);   // only characters with 'tilted' lines (Jon) say it
       const expr = bigForThem ? 'happy' : net <= -8 * this.game.bb || tiltedNow ? 'mad' : null;
       if (expr) this.setExpression(s, expr);
@@ -729,7 +736,6 @@ export class HoldemTable {
         else if ((res.net[s.id] || 0) <= -25 * this.game.bb) { this.talk(s, 'loseBig', {}, 0.85); }
         else this.talk(s, 'lose', {}, 0.4);
       }
-      if (s.stack <= 0) { this.talk(s, 'bustOut'); this.updateSeat(s); }
     }
     // someone who was still in the hand and lost chips to you may have something to say about it (folded players stay quiet)
     if (humanWon && bigPot) {

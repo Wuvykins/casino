@@ -54,7 +54,7 @@ export class FarkleTable {
     this.el = h('div', { class: 'table-screen fk' });
     this.topbar = h('div', { class: 'topbar table-top' },
       h('button', { class: 'btn ghost small leave-btn', onClick: () => this.requestLeave() }, '‹ Leave table'),
-      h('div', { class: 'tt-title fk-title' }, h('b', {}, 'FARKLE'), h('small', {}, `${fmt$(this.table.stake)} a game · First to ${fmtN(TARGET)}`)),
+      h('div', { class: 'tt-title fk-title' }, h('b', {}, 'FARKLE'), h('small', {}, `${fmt$(this.table.stake)} a game · win ${fmt$(this.table.stake * (this.table.winPays || 1))} a player · First to ${fmtN(TARGET)}`)),
       h('button', { class: 'btn ghost small', onClick: () => { audio.play('tap'); this.showRules(); } }, 'Rules'),
       h('div', { class: 'topbar-bank' }, 'Bank ', h('b', { class: 'bank-amt' }, fmt$(bank.state.bank))),
     );
@@ -367,9 +367,11 @@ export class FarkleTable {
     const humanWon = r.winner === HUMAN;
     const stake = this.table.stake;
     const pot = stake * game.players.length;
+    const pays = this.table.winPays || 1;
     let amount;
     if (humanWon) {
-      amount = Math.min(pot - stake, this.opps.reduce((s, c) => s + Math.min(stake, this.oppStacks[c.id]), 0));
+      // each opponent still loses only their stake; the house pays you winPays × the stake for every player beaten
+      amount = stake * pays * this.opps.length;
       for (const c of this.opps) this.oppStacks[c.id] -= Math.min(stake, this.oppStacks[c.id]);
       this.stack += amount;
     } else {
@@ -390,6 +392,7 @@ export class FarkleTable {
       title: humanWon ? 'You won!' : `${this.nameOf(r.winner)} won`, dismissable: false,
       body: (el) => el.append(
         h('div', { class: 'fk-results' }, r.ranked.map((p, i) => h('div', { class: 'fk-result' + (p === HUMAN ? ' you' : '') }, h('span', {}, `${i + 1}. ${this.nameOf(p)}`), h('b', {}, fmtN(r.scores[p]))))),
+        ...(humanWon ? [h('p', {}, `The house pays the winner ${pays}× the stake for each player beaten.`)] : []),
         h('p', { class: humanWon ? 'pos' : 'neg' }, (humanWon ? '+' : '−') + fmt$(amount)),
       ),
       buttons: [{ label: 'Leave table', kind: 'ghost', value: 'leave' }, { label: 'Play again', kind: 'primary', value: 'again', disabled: this.leaving }],
