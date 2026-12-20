@@ -306,10 +306,10 @@ export const CHARACTERS = [
   {
     // Caleb — Dad's grandson, Nic's nephew (an adult). A lucky beginner: loose and passive, calls far too much (station),
     // rarely raises or bluffs, so he's easy to beat most nights — but calling everything means he sometimes rivers a
-    // monster. Doesn't say much (chatty 0.5, and most triggers are empty lists = silent). When something good happens he
+    // monster. Doesn't say much: most triggers are empty lists = silent (chatty was 0.5; 1.3 since v192 so the lines he has come up more). When something good happens he
     // chuckles; when something bad happens to the player (Dad) he laughs: 'Haha.' Replaced the placeholder Vee in v188.
     id: 'caleb', real: true, name: 'Caleb', tagline: 'Dad\'s grandson. Calls everything, somehow wins.', color: '#3a7bd5',
-    persona: { skill: 0.3, tight: 0.25, aggro: 0.25, bluff: 0.08, tilt: 0.15, station: 1.6, chatty: 0.5, cribSkill: 0.25 },
+    persona: { skill: 0.3, tight: 0.25, aggro: 0.25, bluff: 0.08, tilt: 0.15, station: 1.6, chatty: 1.3, cribSkill: 0.25 },
     lines: {
       greet: [{ text: 'Yooo.', file: '01-greet.mp3' }],
       fold: [], check: [], call: [], raise: [],

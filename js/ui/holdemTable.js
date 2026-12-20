@@ -11,7 +11,7 @@ import { bank, fmt$ } from '../core/bank.js';
 import { assets } from '../core/assets.js';
 import { audio } from '../core/audio.js';
 import { CHARACTERS, characterById } from '../content/characters.js';
-import { pickLine } from '../content/lines.js';
+import { pickLine, TALK_BOOST } from '../content/lines.js';
 import { MAX_SEATS, TOURNEY_BLINDS, TOURNEY_LEVEL_HANDS } from '../content/tables.js';
 import { showSettings, noteButton, icon } from './lobby.js';
 import { championship } from './championship.js';
@@ -260,7 +260,7 @@ export class HoldemTable {
       }
     }
     // now and then someone fills the gap between hands with an 'idle' line (only characters who have their own)
-    if (this.handNo > 0 && this.rng.chance(0.12)) {
+    if (this.handNo > 0 && this.rng.chance(0.22)) {
       const s = this.rng.pick(this.seats.slice(1).filter((x) => x.stack > 0 && !x.out && x.char?.lines?.idle?.length));
       if (s && this.talk(s, 'idle')) await this.wait(1200);
     }
@@ -589,10 +589,11 @@ export class HoldemTable {
     if (!seat?.char) return false;
     if ((seat.out || seat.stack <= 0) && trigger !== 'bustOut' && trigger !== 'rebuy') return false;   // knocked out: they've nothing more to say
     const E0 = this.seatEls[seat.id]; if (E0 && Date.now() - (E0.spokeAt || 0) < 2200) return false;   // still saying the last thing
-    if (!this.rng.chance(Math.min(1, p * (seat.char.persona?.chatty ?? 1)))) return false;
+    if (!this.rng.chance(Math.min(1, p * (seat.char.persona?.chatty ?? 1) * TALK_BOOST))) return false;
     const line = pickLine(seat.char, trigger, { player: this.human.name, ...vars }, this.rng);
     if (!line) return false;
-    audio.voice(seat.char, line.file);          // the recording, if this line has one
+    const spoke = audio.voice(seat.char, line.file);   // the recording, if this line has one
+    if (line.file && audio.voicesEnabled && !spoke) return false;   // someone else is mid-line: a recorded line is skipped, not shown silent (v192)
     const E = this.seatEls[seat.id]; if (!E) return false;
     E.spokeAt = Date.now(); E.bubble.textContent = line.text || '…'; E.bubble.classList.add('show');
     clearTimeout(E.bubbleT); E.bubbleT = setTimeout(() => E.bubble.classList.remove('show'), 2600);

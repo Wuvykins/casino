@@ -9,7 +9,7 @@ import { bank, fmt$ } from '../core/bank.js';
 import { assets } from '../core/assets.js';
 import { audio } from '../core/audio.js';
 import { characterById } from '../content/characters.js';
-import { pickLine } from '../content/lines.js';
+import { pickLine, TALK_BOOST } from '../content/lines.js';
 import { showSettings, noteButton, icon } from './lobby.js';
 
 const HUMAN = 'you';
@@ -95,10 +95,11 @@ export class FarkleTable {
   talk(id, trigger, vars = {}, p = 1) {
     const c = this.charOf(id); if (!c) return false;
     const E0 = this.seatEls[id]; if (E0 && Date.now() - (E0.spokeAt || 0) < 2200) return false;   // still saying the last thing
-    if (!this.rng.chance(Math.min(1, p * (c.persona?.chatty ?? 1)))) return false;
+    if (!this.rng.chance(Math.min(1, p * (c.persona?.chatty ?? 1) * TALK_BOOST))) return false;
     const line = pickLine(c, trigger, { player: this.name, ...vars }, this.rng);
     if (!line) return false;
-    audio.voice(c, line.file);
+    const spoke = audio.voice(c, line.file);   // the recording, if this line has one
+    if (line.file && audio.voicesEnabled && !spoke) return false;   // someone else is mid-line: a recorded line is skipped, not shown silent (v192)
     const E = this.seatEls[id];
     E.spokeAt = Date.now(); E.bubble.textContent = line.text; E.bubble.classList.add('show');
     clearTimeout(E.bubbleT); E.bubbleT = setTimeout(() => E.bubble.classList.remove('show'), 2600);

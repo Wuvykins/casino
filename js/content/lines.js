@@ -56,6 +56,11 @@ export const GENERIC_LINES = {
 
 export const TRIGGERS = Object.keys(GENERIC_LINES);
 
+// How talkative the whole table is (v192, Nic: 'more often … so it feels more lively'). Every talk() chance in every game
+// is multiplied by this and the character's own `chatty` dial; capped at 1. The 2.2 s 'still saying the last thing' gap
+// per character and one-voice-at-a-time keep it from turning into noise.
+export const TALK_BOOST = 1.6;
+
 export function formatLine(line, vars) {
   return line.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : `{${k}}`));
 }
