@@ -685,10 +685,35 @@ export class HoldemTable {
     const preset = (frac) => Math.min(legal.maxRaiseTo, Math.max(legal.minRaiseTo, Math.round((p.bet + legal.callAmount + potAfterCall * frac) / step) * step));
     const bar = this.actionBar; clear(bar); bar.classList.add('raising');
     const amt = h('div', { class: 'raise-amt' });
-    const slider = h('input', { type: 'range', min: legal.minRaiseTo, max: legal.maxRaiseTo, step, value: to });
     const confirm = h('button', { class: 'act raise' }, '');
-    const set = (v) => { to = Math.min(legal.maxRaiseTo, Math.max(legal.minRaiseTo, Math.round(v / step) * step)); slider.value = to; amt.textContent = this.fmt(to); confirm.textContent = to >= legal.maxRaiseTo ? `All in ${this.fmt(to)}` : `${legal.isBet ? 'Bet' : 'Raise to'} ${this.fmt(to)}`; };
-    slider.addEventListener('input', () => set(+slider.value));
+    // − / + instead of a slider (v193, Nic: 'the slider isn't very good'): each tap moves one big blind; hold to keep
+    // going, and it speeds up the longer you hold (5 blinds a step after a while) so a big bet isn't 100 taps away.
+    const bump = this.game.bb;
+    const down = h('button', { class: 'step-btn', 'aria-label': 'Less' }, '−');
+    const up = h('button', { class: 'step-btn', 'aria-label': 'More' }, '+');
+    const set = (v) => {
+      to = Math.min(legal.maxRaiseTo, Math.max(legal.minRaiseTo, Math.round(v / step) * step));
+      amt.textContent = this.fmt(to);
+      confirm.textContent = to >= legal.maxRaiseTo ? `All in ${this.fmt(to)}` : `${legal.isBet ? 'Bet' : 'Raise to'} ${this.fmt(to)}`;
+      down.disabled = to <= legal.minRaiseTo; up.disabled = to >= legal.maxRaiseTo;
+    };
+    const holdToRepeat = (btn, dir) => {
+      let t = null, n = 0;
+      const stop = () => { clearTimeout(t); t = null; };
+      const tick = (first) => {
+        const mult = n >= 16 ? 5 : n >= 8 ? 2 : 1;
+        // snap to whole blinds so the amounts stay tidy
+        const next = dir > 0 ? (Math.floor(to / bump) + mult) * bump : (Math.ceil(to / bump) - mult) * bump;
+        set(next); n++;
+        if (first) audio.play('tap');
+        if ((dir > 0 && to >= legal.maxRaiseTo) || (dir < 0 && to <= legal.minRaiseTo)) return stop();
+        t = setTimeout(() => tick(false), first ? 420 : Math.max(60, 130 - n * 4));
+      };
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (btn.disabled) return; n = 0; stop(); tick(true); });
+      for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, stop);
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());   // a long press shouldn't pop the phone's menu
+    };
+    holdToRepeat(down, -1); holdToRepeat(up, 1);
     confirm.addEventListener('click', () => done({ type: 'raise', amount: to })); // the chip sound plays when the raise lands
     const presets = h('div', { class: 'presets' },
       h('button', { class: 'pre', onClick: () => set(legal.minRaiseTo) }, 'Min'),
@@ -698,7 +723,7 @@ export class HoldemTable {
       h('button', { class: 'pre', onClick: () => set(legal.maxRaiseTo) }, 'All in'),
     );
     bar.append(
-      h('div', { class: 'raise-panel' }, presets, h('div', { class: 'slider-row' }, slider, amt)),
+      h('div', { class: 'raise-panel' }, presets, h('div', { class: 'stepper-row' }, down, amt, up)),
       h('div', { class: 'raise-row' },
         h('button', { class: 'act back', onClick: () => { clear(bar); bar.classList.remove('raising'); this.pendingHuman = null; clearTimeout(this.hurryT); bar.classList.add('hidden'); this.awaitHuman(legal).then(done); } }, '‹ Back'),
         confirm,
