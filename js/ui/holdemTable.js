@@ -101,14 +101,18 @@ export class HoldemTable {
   }
 
   // ---------- tournament save ----------
-  // Saved at the start of every hand, so closing the game mid-hand picks up by replaying that hand from the top with
-  // everyone's chips as they were. Cleared when the tournament ends or the player leaves it.
+  // Saved at the start of every hand AND once each hand is over (v190: before, only the start-of-hand save existed, so
+  // Save & leave after a hand put everyone back to before it — a pot you'd just won was gone). Closing the game mid-hand
+  // picks up by replaying that hand from the top with everyone's chips as they were. Cleared when the tournament ends or
+  // the player leaves it. Anyone just knocked out (0 chips, not yet marked out) is saved as out, with the blind bump
+  // their knockout earns, exactly as betweenHands would have done.
   saveTourney() {
     if (!this.tourney || this.stopped) return;
+    const newOuts = this.seats.slice(1).filter((s) => s.stack <= 0 && !s.out).length;
     bank.setTourney({
       tableId: this.table.id, savedAt: Date.now(),
-      handNo: this.handNo, button: this.button, level: this.level, levelBoost: this.levelBoost,
-      seats: this.seats.map((s) => ({ id: s.id, stack: s.stack, out: !!s.out, tilt: s.mood?.tilt || 0 })),
+      handNo: this.handNo, button: this.button, level: this.level, levelBoost: this.levelBoost + newOuts,
+      seats: this.seats.map((s, i) => ({ id: s.id, stack: s.stack, out: !!s.out || (i > 0 && s.stack <= 0), tilt: s.mood?.tilt || 0 })),
       humanStats: this.humanStats,
     });
   }
@@ -296,6 +300,7 @@ export class HoldemTable {
       this.afterAction(seat, action, legal);
       await this.drainEvents();
     }
+    if (this.stopped || !hand.finished) return;   // left mid-hand: the table is gone, nothing to settle
     this.humanStats.hands++; if (voluntary) this.humanStats.vpip++;
     this.updateReads();
     await this.finishHand();
@@ -782,6 +787,7 @@ export class HoldemTable {
       if (choice === 'leave') { await this.leave(); return false; }
     }
     if (this.leaving) { await this.leave(); return false; }
+    this.saveTourney();   // tournament: the hand just played is kept — Save & leave from here resumes with these chips
     // next hand: only when the player asks for it
     return new Promise((resolve) => {
       const bar = this.nextBar; clear(bar); bar.classList.remove('hidden');
@@ -859,8 +865,13 @@ export class HoldemTable {
   }
   saveAndLeave() {
     if (this.stopped) return;
+    // that hand just decided the tournament (you busted, or you have every chip): let it finish — the result or the
+    // trophy is moments away, and saving here would let the deciding hand be played again
+    if (this.hand?.finished && (this.human.stack <= 0 || this.seats.filter((x) => x.stack > 0).length <= 1)) return;
     clearTimeout(this.hurryT);
-    if (!bank.state.tourney) this.saveTourney();
+    // a finished hand you're still in: save it as it ended (its pot is yours to keep); mid-hand: the start-of-hand save
+    // stands and the hand is dealt again; busted: the tournament is already decided and betweenHands settles it
+    if (!bank.state.tourney || (this.hand?.finished && this.human.stack > 0)) this.saveTourney();
     this.stopped = true;
     this.unsubBank?.();
     if (this.pendingHuman) this.pendingHuman({ type: 'fold' });   // unblocks the hand loop; it sees `stopped` and does nothing
