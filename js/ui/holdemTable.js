@@ -77,7 +77,7 @@ export class HoldemTable {
     this.stopped = false;
     this.pendingHuman = null;
     this.reads = {};
-    this.humanStats = { hands: 0, vpip: 0, aggr: 0, passive: 0 };
+    this.humanStats = { hands: 0, vpip: 0, aggr: 0, passive: 0, shoveRate: 0 };   // shoveRate: how often lately you've moved all in (v191)
     // Tournament: everyone gets the same stack of tournament chips, the entry fee is spent, blinds rise, busting = out
     this.tourney = table.mode === 'tourney';
     this.fmt = this.tourney ? fmtChips : fmt$;
@@ -276,7 +276,7 @@ export class HoldemTable {
     hand.start();
     await this.drainEvents();
 
-    let voluntary = false;
+    let voluntary = false, shoved = false;
     while (!hand.finished && !this.stopped) {
       const p = hand.actor;
       const seat = this.seatById(p.id);
@@ -289,6 +289,8 @@ export class HoldemTable {
         if (this.stopped) return;
         if (hand.street === 'preflop' && (action.type === 'call' || action.type === 'raise' || action.type === 'allin')) voluntary = true;
         if (action.type === 'raise' || action.type === 'allin') this.humanStats.aggr++; else if (action.type === 'call') this.humanStats.passive++;
+        // shoving: going all in (or raising the max) with more than a few blinds behind — a desperate short stack doesn't count
+        if ((action.type === 'allin' || (action.type === 'raise' && action.amount >= legal.maxRaiseTo)) && p.stack + p.bet > 8 * this.game.bb) shoved = true;
       } else {
         action = decide(hand, p, seat.char.persona, seat.mood, this.rng, this.reads);
         // once you've folded, the others still play it out at a watchable pace (Nic: 'felt like it all happened at once')
@@ -302,6 +304,8 @@ export class HoldemTable {
     }
     if (this.stopped || !hand.finished) return;   // left mid-hand: the table is gone, nothing to settle
     this.humanStats.hands++; if (voluntary) this.humanStats.vpip++;
+    // recent all-ins, weighted toward the last few hands: three shoves in a row ≈ 0.5, five ≈ 0.67; it fades if you stop
+    this.humanStats.shoveRate = (this.humanStats.shoveRate || 0) * 0.8 + (shoved ? 0.2 : 0);
     this.updateReads();
     await this.finishHand();
   }
@@ -643,9 +647,10 @@ export class HoldemTable {
 
   updateReads() {
     const st = this.humanStats;
-    if (st.hands < 8) return;
+    const shove = st.shoveRate || 0;   // noticed right away, not after 8 hands: shoving every hand is hard to miss
+    if (st.hands < 8) { this.reads[HUMAN] = { ...(this.reads[HUMAN] || { loose: 0.5, aggr: 0.5 }), shove }; return; }
     const aggr = st.aggr + st.passive ? st.aggr / (st.aggr + st.passive) : 0.5;
-    this.reads[HUMAN] = { loose: Math.min(1, st.vpip / st.hands * 1.6), aggr };
+    this.reads[HUMAN] = { loose: Math.min(1, st.vpip / st.hands * 1.6), aggr, shove };
   }
 
   // ---------- human input ----------

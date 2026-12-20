@@ -106,6 +106,8 @@ export function equityVsRanges(hole, board, opps, rollouts, rng) {
 function rangeFraction(opp, skill, read) {
   let f = opp.aggressions >= 3 ? 0.1 : opp.aggressions === 2 ? 0.22 : opp.aggressions === 1 ? 0.42 : opp.calls >= 2 ? 0.6 : opp.calls === 1 ? 0.8 : 1;
   if (read) f = clamp(f * (1 + (read.aggr - 0.5) * 0.9 + (read.loose - 0.5) * 0.4), 0.05, 1);
+  // someone who keeps moving all in isn't always holding the goods: their bets say less (v191)
+  if (read?.shove && opp.allIn && opp.aggressions > 0) f = f + (1 - f) * read.shove * 0.7;
   // weak players don't narrow ranges much: they see two pair and think "two pair"
   f = f + (1 - skill) * (1 - f) * 0.75;
   return clamp(f, 0.05, 1);
@@ -203,6 +205,14 @@ export function decide(hand, p, persona, mood, rng, reads = {}) {
     if (legal.canCheck) {
       if (chance(a * 0.15 + bluff * 0.1)) return tag(raiseOr('bluff', () => ({ type: 'check' })), 'steal');
       return tag({ type: 'check' }, 'option');
+    }
+    // facing a shove from someone who's been shoving a lot: maybe they're at it again (v191). Better players catch on
+    // sooner, but everyone gets there; even then it's a read, not a certainty — some hands still fold, some calls are loose.
+    const shover = hand.lastAggressor && hand.lastAggressor !== p.id ? reads[hand.lastAggressor]?.shove || 0 : 0;
+    if (bigDecision && shover > 0.3) {   // 0.3 ≈ two shoves in the last few hands; one all-in is just a hand
+      const suspicion = shover * (0.4 + 0.6 * skill);
+      if (perceived > raiseThresh - suspicion * 0.42) return tag({ type: 'call' }, 'calls the shove');
+      if (perceived > 0.3 && chance(suspicion * 0.22)) return tag({ type: 'call' }, 'thinks you\'re bluffing');
     }
     if (bigDecision) return tag(foldOrCheck(), 'weak');
     // nobody has raised and it only costs the blind: most of the family just wants to see a flop
