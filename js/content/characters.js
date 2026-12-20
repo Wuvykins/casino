@@ -268,16 +268,55 @@ export const CHARACTERS = [
     },
   },
   {
-    id: 'vee', name: 'Vee', tagline: 'Quiet. Dangerous.', color: '#3a7bd5',
-    persona: { skill: 0.95, tight: 0.7, aggro: 0.75, bluff: 0.35, tilt: 0.05 },
+    // Caleb — Dad's grandson, Nic's nephew (an adult). A lucky beginner: loose and passive, calls far too much (station),
+    // rarely raises or bluffs, so he's easy to beat most nights — but calling everything means he sometimes rivers a
+    // monster. Doesn't say much (chatty 0.5, and most triggers are empty lists = silent). When something good happens he
+    // chuckles; when something bad happens to the player (Dad) he laughs: 'Haha.' Replaced the placeholder Vee in v188.
+    id: 'caleb', real: true, name: 'Caleb', tagline: 'Dad\'s grandson. Calls everything, somehow wins.', color: '#3a7bd5',
+    persona: { skill: 0.3, tight: 0.25, aggro: 0.25, bluff: 0.08, tilt: 0.15, station: 1.6, chatty: 0.5, cribSkill: 0.25 },
     lines: {
-      raise: ['Raise.', 'More.'],
-      winBig: ['Thank you.', 'GG.'],
-      fold: ['Fold.'],
+      greet: [{ text: 'Yooo.', file: '01-greet.mp3' }],
+      fold: [], check: [], call: [], raise: [],
+      allin: [{ text: 'All in, I guess.', file: '02-allin.mp3' }],
+      winSmall: [{ text: 'Heh.', file: '03-winsmall.mp3' }],
+      winBig: [{ text: 'Let\'s gooooo!', file: '04-winbig.mp3' }],
+      lose: [], loseBig: [{ text: 'Dang, noooooooo.', file: '05-losebig-1.mp3' }, { text: 'Dammmnnn.', file: '06-losebig-2.mp3' }],
+      badBeat: [{ text: 'Oh, come on.', file: '07-badbeat.mp3' }],
+      caughtBluff: [{ text: 'Heh heh. Yeah.', file: '08-caughtbluff.mp3' }],
+      hurry: [], idle: [], tooMuchChecking: [],
+      bustOut: [{ text: 'Well, I\'m out.', file: '09-bustout.mp3' }],
+      rebuy: [{ text: 'One more time.', file: '10-rebuy.mp3' }],
+      playerWin: [{ text: 'Nice.', file: '11-playerwin.mp3' }],
+      // something bad happens to the player (Dad): he laughs
+      playerBust: [{ text: 'Haha.', file: '12-haha-1.mp3' }, { text: 'Haha.', file: '13-haha-2.mp3' }],
+      taunt: [{ text: 'Haha.', file: '12-haha-1.mp3' }, { text: 'Haha.', file: '13-haha-2.mp3' }],
+      tauntPoker: [{ text: 'Haha.', file: '12-haha-1.mp3' }, { text: 'Haha.', file: '13-haha-2.mp3' }], tauntBlackjack: [{ text: 'Haha.', file: '12-haha-1.mp3' }, { text: 'Haha.', file: '13-haha-2.mp3' }], tauntCribbage: [{ text: 'Haha.', file: '12-haha-1.mp3' }, { text: 'Haha.', file: '13-haha-2.mp3' }], tauntFarkle: [{ text: 'Haha.', file: '12-haha-1.mp3' }, { text: 'Haha.', file: '13-haha-2.mp3' }],
+      fkPlayerFarkle: [{ text: 'Haha.', file: '12-haha-1.mp3' }, { text: 'Haha.', file: '13-haha-2.mp3' }],
+      // blackjack
+      hit: [], stand: [], double: [], split: [],
+      bust: [{ text: 'Oh well.', file: '14-bust.mp3' }],
+      blackjack: [{ text: 'Heh. Blackjack.', file: '15-blackjack.mp3' }],
+      push: [],
+      dealerBust: [{ text: 'Heh.', file: '16-dealerbust.mp3' }],
+      // cribbage
+      cribGo: [{ text: 'Go.', file: '17-cribgo.mp3' }],
+      cribPeg: [], cribThirtyOne: [{ text: 'Heh. Thirty-one.', file: '18-cribthirtyone.mp3' }],
+      cribGoodHand: [{ text: 'Heh heh.', file: '19-cribgoodhand.mp3' }],
+      cribBadHand: [], cribGoodCrib: [{ text: 'Heh heh.', file: '19-cribgoodhand.mp3' }], cribBadCrib: [],
+      cribHeels: [{ text: 'Two for his heels.', file: '20-cribheels.mp3' }],
+      cribGameWin: [{ text: 'Heh. Good game.', file: '21-cribgamewin.mp3' }],
+      cribGameLose: [{ text: 'Good game.', file: '22-cribgamelose.mp3' }],
+      cribSkunked: [{ text: 'Haha.', file: '12-haha-1.mp3' }, { text: 'Haha.', file: '13-haha-2.mp3' }],
+      cribGotSkunked: [{ text: 'Dang.', file: '23-cribgotskunked.mp3' }],
+      // farkle
+      fkRoll: [], fkPush: [], fkBank: [],
+      fkFarkle: [{ text: 'Oh well.', file: '24-fkfarkle.mp3' }],
+      fkHotDice: [{ text: 'Heh.', file: '25-fkhotdice.mp3' }],
+      fkBankBig: [{ text: 'Heh.', file: '25-fkhotdice.mp3' }],
     },
   },
 ];
 
 // Retired cast ids still found in old saves (a table or tournament saved with Rico at it) come back as who replaced them.
-const RETIRED = { rico: 'jon' };
+const RETIRED = { rico: 'jon', vee: 'caleb' };
 export function characterById(id) { return CHARACTERS.find((c) => c.id === (RETIRED[id] || id)); }
