@@ -5,7 +5,7 @@ import { bank, fmt$ } from '../core/bank.js';
 import { assets } from '../core/assets.js';
 import { audio, music } from '../core/audio.js';
 import { TIERS, nextTier } from '../content/tiers.js';
-import { cheapestBuyIn } from '../content/tables.js';
+import { cheapestBuyIn, HOLDEM_TABLES } from '../content/tables.js';
 import { BANKER } from '../content/characters.js';
 import { pickLine } from '../content/lines.js';
 import { LOBBY_HOTSPOTS, SHOW_HOTSPOT_GUIDES } from '../content/lobby.js';
@@ -178,6 +178,14 @@ export function showBank(root, ctx) {
           stat('Biggest pot', fmt$(st.biggestPot)), stat('Lifetime', fmt$(st.lifetimeNet)),
           stat('Best hand', st.bestHand || '—'), stat('Bailouts from Ken', s.bailouts),
         ),
+        // tournament titles (v195): earned ones in gold with their count, the rest locked
+        h('h3', {}, 'Titles'),
+        h('div', { class: 'titles-row' }, HOLDEM_TABLES.filter((t) => t.mode === 'tourney').map((t) => {
+          const r = bank.tourneyRecord(t.id);
+          return r?.wins
+            ? h('div', { class: 'title-pill won' }, h('b', {}, '🏆 ' + t.title + (r.wins > 1 ? ` ×${r.wins}` : '')), h('span', {}, t.name))
+            : h('div', { class: 'title-pill' }, h('b', {}, '🔒 ' + t.title), h('span', {}, r?.best ? `Best: ${r.best === 2 ? '2nd' : r.best === 3 ? '3rd' : r.best + 'th'} in ${t.name}` : `Win ${t.name}`));
+        })),
         h('h3', {}, 'Recent transactions'),
         h('div', { class: 'txlist' }, s.transactions.length ? s.transactions.slice(0, 15).map((tx) => h('div', { class: 'tx ' + tx.type },
           h('span', { class: 'tx-type' }, tx.type === 'buyin' ? 'Buy-in' : tx.type === 'cashout' ? 'Cash out' : 'Bailout'),

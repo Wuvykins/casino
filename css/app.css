@@ -231,9 +231,14 @@ body.portrait #rotate { display: grid; }
 .topbar-bank { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .table-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; overflow: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
 .table-group h3 { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin: 4px 0 6px; }
-.table-tile { font-family: inherit; width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name go" "sub go"; gap: 2px 10px; padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; border: 1.5px solid rgba(201,168,76,.55); background: linear-gradient(180deg, #123322, #0a1f14 60%, #07170f); box-shadow: 0 0 0 1px rgba(110,85,32,.35) inset, 0 4px 10px rgba(0,0,0,.35); }
+.table-tile { font-family: inherit; width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title title" "name go" "sub go"; gap: 2px 10px; padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; border: 1.5px solid rgba(201,168,76,.55); background: linear-gradient(180deg, #123322, #0a1f14 60%, #07170f); box-shadow: 0 0 0 1px rgba(110,85,32,.35) inset, 0 4px 10px rgba(0,0,0,.35); }
 .table-tile:not(:disabled):active { transform: scale(.99); }
 .table-tile .tt-go { font-family: Georgia, 'Times New Roman', serif; }
+/* a won tournament's title (v195) */
+.table-tile .tt-title { grid-area: title; justify-self: start; margin-bottom: 3px; padding: 2px 10px; border-radius: 999px; font-family: Georgia, 'Times New Roman', serif; font-size: 13px; font-weight: 700; color: #1d1405; background: linear-gradient(180deg, #f6dc8a, #c9a84c); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.table-tile .tt-title.best { color: #cfd6d2; background: rgba(255,255,255,.1); box-shadow: none; font-weight: 600; }
+.champ-title { margin-top: 6px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; color: #f3ead6; }
+.champ-title b { color: #f0d27a; }
 .table-tile .tt-name { grid-area: name; font-weight: 700; font-size: 16px; font-family: Georgia, 'Times New Roman', serif; color: #f0d27a; }
 .table-tile .tt-sub { grid-area: sub; color: var(--muted); font-size: 12px; }
 .table-tile .tt-go { grid-area: go; align-self: center; color: var(--gold); font-weight: 700; }
@@ -1101,3 +1106,11 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 .build-tag .update-check { background: none; border: 0; padding: 4px 2px; color: var(--gold); font: inherit; letter-spacing: .04em; text-decoration: underline; cursor: pointer; }
 .build-tag .update-check:disabled { text-decoration: none; opacity: .8; cursor: default; }
 .update-pill { position: fixed; left: 50%; bottom: calc(10px + var(--safe-b, 0px)); transform: translateX(-50%); z-index: 90; background: rgba(6,20,13,.94); color: #f3e3b0; border: 1px solid rgba(230,195,106,.7); border-radius: 999px; padding: 6px 14px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.45); pointer-events: none; white-space: nowrap; }
+
+/* Bank statement › Titles (v195) */
+.titles-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.title-pill { display: flex; flex-direction: column; padding: 5px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); opacity: .6; }
+.title-pill b { font-family: Georgia, 'Times New Roman', serif; font-size: 14px; }
+.title-pill span { font-size: 11px; color: var(--muted, #9aa); }
+.title-pill.won { opacity: 1; border-color: rgba(201,168,76,.7); background: linear-gradient(180deg, rgba(240,210,122,.18), rgba(201,168,76,.06)); }
+.title-pill.won b { color: #f0d27a; }

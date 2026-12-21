@@ -797,9 +797,10 @@ export class HoldemTable {
         const place = human.stack > 0 ? 1 : alive.length + 1;   // busted: everyone still holding chips finished ahead of you
         this.placed = place; this.payout = this.table.prizes[place - 1] || 0;
         bank.setTourney(null);   // decided: a restart now can't replay it
+        const record = bank.recordTourney(this.table.id, place);
         if (place === 1) {   // the ceremony: victory fanfare, chip rain, an applauding guest and the prize plaque (it has its own Collect)
           await this.wait(500);
-          await championship({ winner: human.name, prize: this.payout, players: this.seats.length, tableName: this.table.name });
+          await championship({ winner: human.name, prize: this.payout, players: this.seats.length, tableName: this.table.name, title: this.table.title, titleCount: record.wins });
           await this.leave(); return false;
         }
         if (this.payout) { audio.play('win'); await this.wait(300); }

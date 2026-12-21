@@ -10,11 +10,12 @@ export const HOLDEM_TABLES = [
   // tournaments: minBuy/maxBuy are both the entry fee (the lobby uses them to say what you need in the bank).
   // `nudge` (every hold'em table): how many hands in 100 are dealt in your favour (core/luck.js holdemNudge). 0 = an honest
   // deal. Cash tables 25 (1 in 4); tournaments get harder as they go up — measured with tests/sng.sim.mjs.
-  { id: 'sng-200',    mode: 'tourney', name: 'The Open',         buyIn: 200,    prizes: [1200, 600],       chips: 1500, nudge: 25, minBuy: 200,    maxBuy: 200,    tier: 1 },
-  { id: 'sng-1000',   mode: 'tourney', name: 'The Classic',       buyIn: 1000,   prizes: [6000, 3000],      chips: 1500, nudge: 20, minBuy: 1000,   maxBuy: 1000,   tier: 2 },
-  { id: 'sng-5000',   mode: 'tourney', name: 'The Major',       buyIn: 5000,   prizes: [30000, 15000],     chips: 1500, nudge: 15, minBuy: 5000,   maxBuy: 5000,   tier: 3 },
-  { id: 'sng-20000',  mode: 'tourney', name: 'High Roller',      buyIn: 20000,  prizes: [120000, 60000],   chips: 1500, nudge: 10, minBuy: 20000,  maxBuy: 20000,  tier: 4 },
-  { id: 'sng-100000', mode: 'tourney', name: 'Championship', buyIn: 100000, prizes: [600000, 300000],  chips: 1500, nudge: 5, minBuy: 100000, maxBuy: 100000, tier: 5 },
+  // title: what winning it makes you (v195) — shown on the tournament's tile, the trophy screen and Settings › Titles
+  { id: 'sng-200',    mode: 'tourney', name: 'The Open',         buyIn: 200,    prizes: [1200, 600],       chips: 1500, nudge: 25, minBuy: 200,    maxBuy: 200,    title: 'Hometown Hero', tier: 1 },
+  { id: 'sng-1000',   mode: 'tourney', name: 'The Classic',       buyIn: 1000,   prizes: [6000, 3000],      chips: 1500, nudge: 20, minBuy: 1000,   maxBuy: 1000,   title: 'Card Shark', tier: 2 },
+  { id: 'sng-5000',   mode: 'tourney', name: 'The Major',       buyIn: 5000,   prizes: [30000, 15000],     chips: 1500, nudge: 15, minBuy: 5000,   maxBuy: 5000,   title: 'Major Threat', tier: 3 },
+  { id: 'sng-20000',  mode: 'tourney', name: 'High Roller',      buyIn: 20000,  prizes: [120000, 60000],   chips: 1500, nudge: 10, minBuy: 20000,  maxBuy: 20000,  title: 'Big Fish', tier: 4 },
+  { id: 'sng-100000', mode: 'tourney', name: 'Championship', buyIn: 100000, prizes: [600000, 300000],  chips: 1500, nudge: 5, minBuy: 100000, maxBuy: 100000, title: 'King of the Casino', tier: 5 },
 ];
 // tournament blind schedule (tournament chips), and how many hands each level lasts
 export const TOURNEY_BLINDS = [[10, 20], [15, 30], [25, 50], [50, 100], [75, 150], [100, 200], [150, 300], [200, 400], [300, 600], [400, 800], [500, 1000], [750, 1500], [1000, 2000], [1500, 3000], [2000, 4000]];

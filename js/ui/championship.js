@@ -20,7 +20,7 @@ function loadImage(url) {
   return new Promise((resolve) => { const im = new Image(); im.onload = () => resolve(im); im.onerror = () => resolve(null); im.src = url; });
 }
 
-export async function championship({ winner, prize, players, tableName }) {
+export async function championship({ winner, prize, players, tableName, title, titleCount = 1 }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [clapper, trophy] = await Promise.all([loadImage(assets.fileUrl('img/table/applause.webp')), loadImage(assets.fileUrl('img/table/trophy.webp'))]);
   return new Promise((resolve) => {
@@ -38,6 +38,7 @@ export async function championship({ winner, prize, players, tableName }) {
       h('div', { class: 'champ-eyebrow small' }, 'PRIZE'),
       h('div', { class: 'champ-prize' }, fmt$(prize)),
       h('div', { class: 'champ-sub' }, tableName),
+      title ? h('div', { class: 'champ-title' }, titleCount > 1 ? 'Title: ' : 'New title: ', h('b', {}, title + (titleCount > 1 ? ` ×${titleCount}` : ''))) : null,
       kenSays,
       h('button', { class: 'btn primary champ-collect', onClick: () => finish() }, 'Collect'),
     );

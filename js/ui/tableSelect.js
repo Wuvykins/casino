@@ -35,6 +35,7 @@ export function renderTableSelect(root, opts) {
           chooseBuyIn(root, t, opts);
         },
       },
+        opts.badge?.(t) || null,   // e.g. a tournament title you've won (v195)
         h('div', { class: 'tt-name' }, t.name),
         h('div', { class: 'tt-sub' }, saved ? opts.savedNote(t) : opts.describe(t)),
         locked ? h('div', { class: 'tt-lock' }, `🔒 ${tierById(t.tier).name} card required`) : cantAfford ? h('div', { class: 'tt-lock' }, `Need ${fmt$(t.minBuy)} in the bank`) : h('div', { class: 'tt-go' }, saved ? 'Continue ›' : 'Sit down ›'),

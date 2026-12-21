@@ -11,7 +11,7 @@ const defaults = () => ({
   bailouts: 0,
   createdAt: Date.now(),
   transactions: [],   // { t, type: 'buyin'|'cashout'|'bailout', amount, table, bankAfter }
-  stats: { handsPlayed: 0, handsWon: 0, showdownsWon: 0, biggestPot: 0, lifetimeNet: 0, bestHand: '', bestHandScore: 0, tierHistory: [] },
+  stats: { handsPlayed: 0, handsWon: 0, showdownsWon: 0, biggestPot: 0, lifetimeNet: 0, bestHand: '', bestHandScore: 0, tierHistory: [], tourneys: {} },   // tourneys: { tableId: { wins, best } } (v195)
   settings: { sound: true, voices: true, autoDeal: true, aiSpeed: 1, showTips: true },
   atTable: null,      // { tableId, stack, opponents:[ids] } snapshot so a reload doesn't lose chips; with `game` + `state` it can be resumed (v167)
   tourney: null,      // a hold'em tournament in progress, saved before every hand so it can be resumed (see HoldemTable.saveTourney)
@@ -104,6 +104,17 @@ export const bank = {
   setTourney(snapshot) { this.state.tourney = snapshot; this.save(); },
   setName(name) { this.state.playerName = name.trim().slice(0, 18); this.save(); },
   setSetting(k, v) { this.state.settings[k] = v; this.save(); },
+
+  // a finished tournament: wins count toward its title; best is your best finish there (1 = won)
+  recordTourney(tableId, place) {
+    const all = this.state.stats.tourneys || (this.state.stats.tourneys = {});
+    const r = all[tableId] || (all[tableId] = { wins: 0, best: 0 });
+    if (place === 1) r.wins++;
+    if (!r.best || place < r.best) r.best = place;
+    this.save();
+    return r;
+  },
+  tourneyRecord(tableId) { return this.state.stats.tourneys?.[tableId] || null; },
 
   recordHand({ won, showdown, pot, net, handName, handScore }) {
     const s = this.state.stats;

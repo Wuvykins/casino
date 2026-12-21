@@ -1,6 +1,6 @@
 // Hold'em: pick a table, a buy-in, and who sits with you.
 import { renderTableSelect } from './tableSelect.js';
-import { modal } from './dom.js';
+import { modal, h } from './dom.js';
 import { bank, fmt$ } from '../core/bank.js';
 import { HOLDEM_TABLES, MAX_SEATS, tableById } from '../content/tables.js';
 
@@ -24,6 +24,13 @@ export function renderHoldemSelect(root, { onBack, onSit, onResume }) {
     minOpp: 1, minOppFor: (t) => (t.mode === 'tourney' ? 2 : 1), maxOpp: MAX_SEATS - 1,
     buyInNote: (t) => (t.mode === 'tourney' ? `Everyone starts with ${t.chips.toLocaleString('en-US')} chips. Blinds go up every few hands. Two prizes: ${fmt$(t.prizes[0])} and ${fmt$(t.prizes[1])}.` : null),
     onBack, onSit,
+    // a won tournament shows its title on the tile; never won but placed 2nd → a quiet 'Best finish: 2nd' (v195)
+    badge: (t) => {
+      const r = t.mode === 'tourney' ? bank.tourneyRecord(t.id) : null;
+      if (r?.wins) return h('div', { class: 'tt-title' }, '🏆 ', t.title, r.wins > 1 ? ` ×${r.wins}` : '');
+      if (r?.best === 2) return h('div', { class: 'tt-title best' }, 'Best finish: 2nd');
+      return null;
+    },
     saved: (t) => snap()?.tableId === t.id,
     savedNote: () => savedTourneyNote(snap()),
     onResume: () => onResume(snap()),
