@@ -16,6 +16,7 @@ import { MAX_SEATS, TOURNEY_BLINDS, TOURNEY_LEVEL_HANDS } from '../content/table
 import { showSettings, noteButton, icon } from './lobby.js';
 import { championship } from './championship.js';
 import { showHandRankings } from './handRankings.js';
+import { amountStepper } from './stepper.js';
 
 // tournament chips are counted, not dollars
 export const fmtChips = (n) => Math.round(n).toLocaleString('en-US');
@@ -837,10 +838,7 @@ export class HoldemTable {
       body: (el, close) => {
         el.append(h('p', {}, canRebuy ? `Take more out of the bank? You have ${fmt$(b)}.` : b > 0 ? `You have ${fmt$(b)} in the bank — not enough for this table's ${fmt$(t.minBuy)} minimum.` : 'And the bank is empty. Ken is in the lobby.'));
         if (canRebuy) {
-          const amt = h('div', { class: 'big' }, fmt$(amount));
-          const slider = h('input', { type: 'range', min: t.minBuy, max, step: t.bb, value: amount });
-          slider.addEventListener('input', () => { amount = +slider.value; amt.textContent = fmt$(amount); });
-          el.append(amt, slider);
+          el.append(amountStepper({ min: t.minBuy, max, value: amount, unit: t.bb, fmt: fmt$, onChange: (v) => { amount = v; } }).el);
         }
         el.append(h('div', { class: 'modal-buttons' },
           h('button', { class: 'btn ghost', onClick: () => close('leave') }, 'Back to the lobby'),

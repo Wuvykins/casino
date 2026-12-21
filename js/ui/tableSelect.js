@@ -5,6 +5,7 @@ import { bank, fmt$ } from '../core/bank.js';
 import { audio } from '../core/audio.js';
 import { tierById } from '../content/tiers.js';
 import { CHARACTERS } from '../content/characters.js';
+import { amountStepper } from './stepper.js';
 
 // opts: { title, groups: [{ label, tables }], describe(table) -> subtitle, minOpp, maxOpp, onBack, onSit(table, buyIn, opponentIds) }
 export function renderTableSelect(root, opts) {
@@ -48,7 +49,7 @@ export function renderTableSelect(root, opts) {
 async function chooseBuyIn(root, table, opts) {
   const s = bank.state;
   const maxOpp = opts.maxOpp ?? 5, minOpp = opts.minOppFor ? opts.minOppFor(table) : (opts.minOpp ?? 0);
-  const fixed = table.minBuy === table.maxBuy;   // tournaments: one entry fee, no slider
+  const fixed = table.minBuy === table.maxBuy;   // tournaments: one entry fee, no − / +
   const step = table.bb || table.minBet || table.stake || 1;
   const max = Math.min(table.maxBuy, s.bank);
   const min = table.minBuy;
@@ -57,10 +58,8 @@ async function chooseBuyIn(root, table, opts) {
   const result = await modal({
     title: table.name, className: 'wide', dismissable: true,
     body: (el, close) => {
-      const amountEl = h('div', { class: 'big' }, fmt$(amount));
-      const slider = h('input', { type: 'range', min, max, step, value: amount });
-      const setAmt = (v) => { amount = Math.max(min, Math.min(max, Math.round(v / step) * step)); amountEl.textContent = fmt$(amount); slider.value = amount; };
-      slider.addEventListener('input', () => setAmt(+slider.value));
+      const stepper = amountStepper({ min, max, value: amount, unit: step, fmt: fmt$, onChange: (v) => { amount = v; } });
+      const setAmt = (v) => { stepper.set(Math.max(min, Math.min(max, v === min || v === max ? v : Math.round(v / step) * step))); };
       const presets = h('div', { class: 'row' }, [['Min', min], ['Half', Math.round((min + max) / 2)], ['Max', max]].map(([l, v]) => h('button', { class: 'btn ghost small', onClick: () => setAmt(v) }, l)));
       const grid = h('div', { class: 'cast-grid' });
       const countEl = h('span', { class: 'muted small' });
@@ -82,7 +81,7 @@ async function chooseBuyIn(root, table, opts) {
       el.append(
         h('div', { class: 'buyin-layout' },
           h('div', { class: 'buyin-row' },
-            h('div', { class: 'muted small' }, (fixed ? 'Entry fee' : 'Buy-in') + ' · bank ' + fmt$(s.bank)), amountEl, fixed ? null : slider, fixed ? null : presets,
+            h('div', { class: 'muted small' }, (fixed ? 'Entry fee' : 'Buy-in') + ' · bank ' + fmt$(s.bank)), fixed ? h('div', { class: 'big' }, fmt$(amount)) : stepper.el, fixed ? null : presets,
             fixed && opts.buyInNote?.(table) ? h('div', { class: 'muted small', style: { margin: '4px 0 8px' } }, opts.buyInNote(table)) : null,
             h('div', { class: 'modal-buttons', style: { justifyContent: 'flex-start' } }, h('button', { class: 'btn ghost', onClick: () => close(null) }, 'Back'), sitBtn),
           ),

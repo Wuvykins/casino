@@ -11,6 +11,7 @@ import { audio } from '../core/audio.js';
 import { characterById } from '../content/characters.js';
 import { pickLine, TALK_BOOST } from '../content/lines.js';
 import { showSettings, noteButton, icon } from './lobby.js';
+import { amountStepper } from './stepper.js';
 
 const HUMAN = 'you';
 // Hand-total badge (Nic's hit-total design): a dark plate with a gold rim. When the number changes the old one
@@ -482,10 +483,7 @@ export class BlackjackTable {
       body: (el, close) => {
         el.append(h('p', {}, canRebuy ? `Take more out of the bank? You have ${fmt$(b)}.` : b > 0 ? `You have ${fmt$(b)} in the bank — not enough for this table's ${fmt$(t.minBuy)} minimum.` : 'And the bank is empty. Ken is in the lobby.'));
         if (canRebuy) {
-          const amt = h('div', { class: 'big' }, fmt$(amount));
-          const slider = h('input', { type: 'range', min: t.minBuy, max, step: t.minBet, value: amount });
-          slider.addEventListener('input', () => { amount = +slider.value; amt.textContent = fmt$(amount); });
-          el.append(amt, slider);
+          el.append(amountStepper({ min: t.minBuy, max, value: amount, unit: t.minBet, fmt: fmt$, onChange: (v) => { amount = v; } }).el);
         }
         el.append(h('div', { class: 'modal-buttons' },
           h('button', { class: 'btn ghost', onClick: () => close('leave') }, 'Back to the lobby'),

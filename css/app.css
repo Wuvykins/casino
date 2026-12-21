@@ -421,6 +421,10 @@ body.portrait #rotate { display: grid; }
 .step-btn { width: 56px; height: 44px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.1); color: #f3ead6; font-size: 28px; font-weight: 800; line-height: 1; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .step-btn:active:not(:disabled) { transform: translateY(1px); background: rgba(255,255,255,.2); }
 .step-btn:disabled { opacity: .35; }
+/* money − / + (buy-ins, rebuys) — v194, replaced the sliders */
+.amount-stepper { display: flex; gap: 10px; align-items: center; width: fit-content; margin: 6px 0; }
+.amount-stepper .stepper-amt { min-width: 96px; flex: none; text-align: center; margin: 0; }
+.amount-stepper .step-btn { width: 64px; height: 52px; }
 .holdem .actionbar.raising .step-btn { font-family: var(--serif); border-color: rgba(201,168,76,.5); background: rgba(0,0,0,.3); color: #f0d27a; }
 .raise-amt { font-weight: 800; min-width: 64px; text-align: right; color: var(--gold); }
 .nextbar { position: absolute; right: calc(var(--gear) + 24px + var(--safe-r)); bottom: calc(10px + var(--safe-b)); z-index: 10; }
