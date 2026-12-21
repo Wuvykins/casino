@@ -19,6 +19,7 @@ import { bank, fmt$ } from '../core/bank.js';
 import { assets } from '../core/assets.js';
 import { audio, music } from '../core/audio.js';
 import { showRadio } from './lobby.js';
+import { earnFeat } from './titleBanner.js';
 
 const W = 1774, H = 887;
 // where each symbol is on the symbols picture: [sx, sy, sw, sh]  (index = SYMBOLS order)
@@ -167,6 +168,7 @@ export class SlotsTable {
     this.stack += r.payout; this.lastWin = r.payout;
     this.spins++; if (r.payout > 0) this.won++;
     bank.recordHand({ won: r.payout > this.bet, showdown: false, pot: r.payout, net: r.payout - this.bet, handName: r.kind === 'jackpot' ? 'Jackpot' : null, handScore: r.kind === 'jackpot' ? 2 : 0 });
+    if (r.kind === 'jackpot') earnFeat('jackpots');   // Jackpot Joe (v197)
     bank.setAtTable({ tableId: this.table.id, stack: this.stack, opponents: [] });
     stopClip(this.spinClip); stopClip(this.cueClip);
     if (r.kind === 'jackpot') {

@@ -5,7 +5,8 @@ import { bank, fmt$ } from '../core/bank.js';
 import { assets } from '../core/assets.js';
 import { audio, music } from '../core/audio.js';
 import { TIERS, nextTier } from '../content/tiers.js';
-import { cheapestBuyIn, HOLDEM_TABLES } from '../content/tables.js';
+import { cheapestBuyIn } from '../content/tables.js';
+import { allTitles } from '../content/titles.js';
 import { BANKER } from '../content/characters.js';
 import { pickLine } from '../content/lines.js';
 import { LOBBY_HOTSPOTS, SHOW_HOTSPOT_GUIDES } from '../content/lobby.js';
@@ -178,16 +179,26 @@ export function showBank(root, ctx) {
           stat('Biggest pot', fmt$(st.biggestPot)), stat('Lifetime', fmt$(st.lifetimeNet)),
           stat('Best hand', st.bestHand || '—'), stat('Bailouts from Ken', s.bailouts),
         ),
-        // tournament titles (v195): earned ones in gold with their count, the rest locked
+        // titles (v195 tournaments, v197 every game): only the ones you've earned show, in gold with their count; the
+        // rest wait behind one small 'N more to earn ›' pill that opens them in place
         h('h3', {}, 'Titles'),
-        h('div', { class: 'titles-row' }, HOLDEM_TABLES.filter((t) => t.mode === 'tourney').map((t) => {
-          const r = bank.tourneyRecord(t.id);
-          return r?.wins
-            ? h('div', { class: 'title-pill won' }, h('b', {}, '🏆 ' + t.title + (r.wins > 1 ? ` ×${r.wins}` : '')), h('span', {}, t.name))
-            : h('div', { class: 'title-pill' }, h('b', {}, '🔒 ' + t.title), h('span', {}, r?.best ? `Best: ${r.best === 2 ? '2nd' : r.best === 3 ? '3rd' : r.best + 'th'} in ${t.name}` : `Win ${t.name}`));
-        })),
+        (() => {
+          const all = allTitles(st);
+          const won = all.filter((t) => t.count > 0), locked = all.filter((t) => !t.count);
+          const row = h('div', { class: 'titles-row' });
+          for (const t of won) row.append(h('div', { class: 'title-pill won' }, h('b', {}, '🏆 ' + t.name + (t.count > 1 ? ` ×${t.count}` : '')), h('span', {}, t.game)));
+          if (locked.length) {
+            const more = h('button', { class: 'title-pill more', onClick: () => {
+              audio.play('tap'); more.remove();
+              for (const t of locked) row.append(h('div', { class: 'title-pill' }, h('b', {}, '🔒 ' + t.name),
+                h('span', {}, t.best ? `Best: ${t.best === 2 ? '2nd' : t.best === 3 ? '3rd' : t.best + 'th'} in ${t.game}` : t.progress ? `${t.how} · ${t.progress}` : t.how)));
+            } }, h('b', {}, `${locked.length} more to earn ›`));
+            row.append(more);
+          }
+          return row;
+        })(),
         h('h3', {}, 'Recent transactions'),
-        h('div', { class: 'txlist' }, s.transactions.length ? s.transactions.slice(0, 15).map((tx) => h('div', { class: 'tx ' + tx.type },
+        h('div', { class: 'txlist' }, s.transactions.length ? s.transactions.slice(0, 4).map((tx) => h('div', { class: 'tx ' + tx.type },
           h('span', { class: 'tx-type' }, tx.type === 'buyin' ? 'Buy-in' : tx.type === 'cashout' ? 'Cash out' : 'Bailout'),
           h('span', { class: 'tx-table' }, tx.table || ''),
           h('span', { class: 'tx-amt ' + (tx.amount < 0 ? 'neg' : 'pos') }, (tx.amount > 0 ? '+' : '') + fmt$(tx.amount)),

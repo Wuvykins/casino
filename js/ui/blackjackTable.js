@@ -12,6 +12,7 @@ import { characterById } from '../content/characters.js';
 import { pickLine, TALK_BOOST } from '../content/lines.js';
 import { showSettings, noteButton, icon } from './lobby.js';
 import { amountStepper } from './stepper.js';
+import { earnFeat } from './titleBanner.js';
 
 const HUMAN = 'you';
 // Hand-total badge (Nic's hit-total design): a dark plate with a gold rim. When the number changes the old one
@@ -429,6 +430,7 @@ export class BlackjackTable {
       else if (pr.net < 0) this.flyChips(E.betEl, this.dealerEl, -pr.net);
     }
     bank.recordHand({ won: humanNet > 0, showdown: false, pot: humanNet > 0 ? humanNet + humanBet : 0, net: humanNet, handName: humanNatural ? 'Blackjack' : null, handScore: humanNatural ? 1 : 0 });
+    if (humanNatural) earnFeat('naturals');   // The Natural: every 21 blackjacks (v197)
     this.checkpoint();
     const big = humanNatural || humanNet >= this.table.minBet * 8;
     if (humanNet > 0) { audio.play(big ? 'bigwin' : 'win'); await this.wait(400); if (big) await this.winBanner(humanNet, humanNatural ? 'Blackjack!' : null, true); else await resultBanner(this.felt, { type: 'win', amount: humanNet }); }

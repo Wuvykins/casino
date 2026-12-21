@@ -24,12 +24,13 @@ export function renderHoldemSelect(root, { onBack, onSit, onResume }) {
     minOpp: 1, minOppFor: (t) => (t.mode === 'tourney' ? 2 : 1), maxOpp: MAX_SEATS - 1,
     buyInNote: (t) => (t.mode === 'tourney' ? `Everyone starts with ${t.chips.toLocaleString('en-US')} chips. Blinds go up every few hands. Two prizes: ${fmt$(t.prizes[0])} and ${fmt$(t.prizes[1])}.` : null),
     onBack, onSit,
-    // a won tournament shows its title on the tile; never won but placed 2nd → a quiet 'Best finish: 2nd' (v195)
+    // every tournament tile shows its title (v198, Nic): gold with a 🏆 once you've won it, otherwise a quiet grey
+    // 'Title: Card Shark' as something to play for — plus your best finish there if you've placed 2nd
     badge: (t) => {
-      const r = t.mode === 'tourney' ? bank.tourneyRecord(t.id) : null;
+      if (t.mode !== 'tourney' || !t.title) return null;
+      const r = bank.tourneyRecord(t.id);
       if (r?.wins) return h('div', { class: 'tt-title' }, '🏆 ', t.title, r.wins > 1 ? ` ×${r.wins}` : '');
-      if (r?.best === 2) return h('div', { class: 'tt-title best' }, 'Best finish: 2nd');
-      return null;
+      return h('div', { class: 'tt-title best' }, 'Title: ', t.title, r?.best === 2 ? ' · best finish 2nd' : '');
     },
     saved: (t) => snap()?.tableId === t.id,
     savedNote: () => savedTourneyNote(snap()),

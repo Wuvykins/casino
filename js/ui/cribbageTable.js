@@ -13,6 +13,7 @@ import { characterById } from '../content/characters.js';
 import { pickLine, TALK_BOOST } from '../content/lines.js';
 import { showSettings, noteButton, icon } from './lobby.js';
 import { amountStepper } from './stepper.js';
+import { earnFeat } from './titleBanner.js';
 
 const HUMAN = 'you';
 // Nic's painted board (assets/img/table/cribbage-board.png): where the holes are, as percentages of the picture.
@@ -625,6 +626,7 @@ export class CribbageTable {
     this.say(humanWon ? `You win the game${tail}!` : `${this.char.name} wins the game${tail}.`);
     if (humanWon) this.talk(r.skunk ? 'cribGotSkunked' : 'cribGameLose'); else this.talk(r.skunk ? 'cribSkunked' : 'cribGameWin');
     bank.recordHand({ won: humanWon, showdown: false, pot: amount, net: humanWon ? amount : -amount, handName: humanWon && r.skunk ? (r.skunk === 2 ? 'Double skunk' : 'Skunk') : null, handScore: humanWon ? r.skunk : 0 });
+    if (humanWon && r.skunk) earnFeat('skunks');   // Skunk Hunter (v197)
     this.checkpoint(null);
     if (humanWon) { audio.play(r.skunk ? 'bigwin' : 'win'); await this.wait(300); if (r.skunk) await this.winBanner(amount, label, true); else await resultBanner(this.el, { type: 'win', amount, caption: '\u2660   GAME WON   \u2660', hold: 2600 }); }
     else { audio.play('lose', { volume: 0.4 }); await this.wait(300); await resultBanner(this.el, { type: 'lose', amount: -amount, title: `${this.char.name} wins`, caption: label ? label.toUpperCase().replace('!', '') : 'GAME OVER', hold: 2600 }); }

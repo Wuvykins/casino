@@ -17,6 +17,7 @@ import { showSettings, noteButton, icon } from './lobby.js';
 import { championship } from './championship.js';
 import { showHandRankings } from './handRankings.js';
 import { amountStepper } from './stepper.js';
+import { earnFeat } from './titleBanner.js';
 
 // tournament chips are counted, not dollars
 export const fmtChips = (n) => Math.round(n).toLocaleString('en-US');
@@ -744,6 +745,8 @@ export class HoldemTable {
     const humanRev = res.revealed.find((r) => r.playerId === HUMAN);
     bank.recordHand({ won: humanWon, showdown: res.showdown, pot: this.tourney ? 0 : pot, net: this.tourney ? 0 : humanNet, handName: humanRev?.hand, handScore: humanRev?.score });   // tournament chips don't count as money
     for (const s of this.seats) s.stack = res.stacks[s.id] ?? s.stack;
+    // Pot Taker (v197): a cash-table pot of 100 big blinds or more that you take (your share of it, refunds aside)
+    if (!this.tourney && res.awards.filter((a) => a.playerId === HUMAN && !a.refund).reduce((t, a) => t + a.amount, 0) >= this.game.bb * 100) earnFeat('bigPots');
     if (this.tourney) bank.setAtTable({ tableId: this.table.id, stack: 0, opponents: this.seats.slice(1).map((s) => s.id) }); else this.checkpoint();
 
     // table talk about the result

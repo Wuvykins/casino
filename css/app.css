@@ -1117,3 +1117,9 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 .title-pill span { font-size: 11px; color: var(--muted, #9aa); }
 .title-pill.won { opacity: 1; border-color: rgba(201,168,76,.7); background: linear-gradient(180deg, rgba(240,210,122,.18), rgba(201,168,76,.06)); }
 .title-pill.won b { color: #f0d27a; }
+.title-pill.more { opacity: 1; justify-content: center; cursor: pointer; font-family: inherit; color: #cfd6d2; }
+.title-pill.more b { font-size: 13px; }
+/* a just-earned game title (v197): slides down from the top, then away */
+.title-banner { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translate(-50%, -140%); z-index: 90; display: flex; gap: 8px; align-items: center; padding: 8px 18px; border-radius: 999px; background: linear-gradient(180deg, #f6dc8a, #c9a84c); color: #1d1405; font-family: Georgia, 'Times New Roman', serif; font-size: 17px; box-shadow: 0 6px 20px rgba(0,0,0,.5); transition: transform .45s cubic-bezier(.2,.9,.3,1.2); pointer-events: none; }
+.title-banner.show { transform: translate(-50%, 0); }
+.title-banner .tb-cup { font-size: 20px; }

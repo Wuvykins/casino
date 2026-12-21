@@ -11,7 +11,7 @@ const defaults = () => ({
   bailouts: 0,
   createdAt: Date.now(),
   transactions: [],   // { t, type: 'buyin'|'cashout'|'bailout', amount, table, bankAfter }
-  stats: { handsPlayed: 0, handsWon: 0, showdownsWon: 0, biggestPot: 0, lifetimeNet: 0, bestHand: '', bestHandScore: 0, tierHistory: [], tourneys: {} },   // tourneys: { tableId: { wins, best } } (v195)
+  stats: { handsPlayed: 0, handsWon: 0, showdownsWon: 0, biggestPot: 0, lifetimeNet: 0, bestHand: '', bestHandScore: 0, tierHistory: [], tourneys: {}, feats: {} },   // tourneys: { tableId: { wins, best } } (v195); feats: milestone counts for the game titles (v197)
   settings: { sound: true, voices: true, autoDeal: true, aiSpeed: 1, showTips: true },
   atTable: null,      // { tableId, stack, opponents:[ids] } snapshot so a reload doesn't lose chips; with `game` + `state` it can be resumed (v167)
   tourney: null,      // a hold'em tournament in progress, saved before every hand so it can be resumed (see HoldemTable.saveTourney)
@@ -113,6 +113,12 @@ export const bank = {
     if (!r.best || place < r.best) r.best = place;
     this.save();
     return r;
+  },
+  // one more of a milestone (a blackjack, a skunk…): returns { before, after } so the caller can tell if a title was just earned
+  addFeat(key) {
+    const f = this.state.stats.feats || (this.state.stats.feats = {});
+    const before = f[key] || 0; f[key] = before + 1; this.save();
+    return { before, after: before + 1 };
   },
   tourneyRecord(tableId) { return this.state.stats.tourneys?.[tableId] || null; },
 

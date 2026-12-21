@@ -12,6 +12,7 @@ import { characterById } from '../content/characters.js';
 import { pickLine, TALK_BOOST } from '../content/lines.js';
 import { showSettings, noteButton, icon } from './lobby.js';
 import { amountStepper } from './stepper.js';
+import { earnFeat } from './titleBanner.js';
 
 const HUMAN = 'you';
 const OPP_SPOTS = { 1: [50], 2: [32, 68], 3: [25, 50, 75] };
@@ -356,6 +357,7 @@ export class FarkleTable {
     const ev = game.events.slice().reverse().find((e) => e.type === 'bank' && e.playerId === id);
     const pts = ev?.points || 0;
     this.say(`${id === HUMAN ? 'You bank' : this.nameOf(id) + ' banks'} ${fmtN(pts)}.`);
+    if (id === HUMAN && pts >= 2000) earnFeat('bigTurns');   // Hot Hand (v197)
     audio.play(pts >= 1500 ? 'bigwin' : 'chips');
     this.updateScores(game);
     if (id !== HUMAN) this.talk(id, pts >= 1500 ? 'fkBankBig' : 'fkBank', {}, pts >= 1500 ? 0.8 : 0.3);
