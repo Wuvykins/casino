@@ -11,6 +11,12 @@ import { BANKER } from '../content/characters.js';
 import { pickLine } from '../content/lines.js';
 import { LOBBY_HOTSPOTS, SHOW_HOTSPOT_GUIDES } from '../content/lobby.js';
 import { VERSION } from '../version.js';
+import { START_BANK } from '../content/tiers.js';
+
+// Lifetime winnings (v201): everything you have — the bank plus chips still at a saved table — minus every dollar Ken
+// has handed you (the first $1,000 and each bailout). Worked out fresh each time, so it counts everything: tournament
+// prizes and entry fees included, which the old hand-by-hand tally (stats.lifetimeNet) never saw.
+const lifetimeNet = (s) => s.bank + (s.atTable?.stack || 0) - START_BANK * (1 + (s.bailouts || 0));
 
 const GAMES = [
   { id: 'holdem', name: "Texas Hold'em", sub: 'Limit & No-Limit', open: true, icon: '♠' },
@@ -176,7 +182,7 @@ export function showBank(root, ctx) {
         h('div', { class: 'tiers-row' }, TIERS.map((t) => h('div', { class: 'tier-pill' + (t.id === tier.id ? ' current' : '') + (t.id < tier.id ? ' done' : '') }, h('b', {}, t.name), h('span', {}, fmt$(t.min) + '+')))),
         h('div', { class: 'stats-grid' },
           stat('Hands played', st.handsPlayed), stat('Hands won', st.handsWon),
-          stat('Biggest pot', fmt$(st.biggestPot)), stat('Lifetime', fmt$(st.lifetimeNet)),
+          stat('Biggest pot', fmt$(st.biggestPot)), stat('Lifetime', fmt$(lifetimeNet(s))),
           stat('Best hand', st.bestHand || '—'), stat('Bailouts from Ken', s.bailouts),
         ),
         // titles (v195 tournaments, v197 every game): only the ones you've earned show, in gold with their count; the
