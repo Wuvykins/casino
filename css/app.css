@@ -239,7 +239,7 @@ body.portrait #rotate { display: grid; }
 .table-tile .tt-go { font-family: Georgia, 'Times New Roman', serif; }
 /* a won tournament's title (v195) */
 .table-tile .tt-title { grid-area: title; justify-self: start; margin-bottom: 3px; padding: 2px 10px; border-radius: 999px; font-family: Georgia, 'Times New Roman', serif; font-size: 13px; font-weight: 700; color: #1d1405; background: linear-gradient(180deg, #f6dc8a, #c9a84c); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
-.table-tile .tt-title.best { color: #cfd6d2; background: rgba(255,255,255,.1); box-shadow: none; font-weight: 600; }
+.table-tile .tt-title.best { color: rgba(207,214,210,.45); background: transparent; border: 1px dashed rgba(255,255,255,.16); box-shadow: none; font-weight: 400; font-size: 12px; padding: 1px 9px; }   /* not won yet: faint, clearly not earned (v198) */
 .champ-title { margin-top: 6px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; color: #f3ead6; }
 .champ-title b { color: #f0d27a; }
 .table-tile .tt-name { grid-area: name; font-weight: 700; font-size: 16px; font-family: Georgia, 'Times New Roman', serif; color: #f0d27a; }
@@ -1112,12 +1112,13 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 
 /* Bank statement › Titles (v195) */
 .titles-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.title-pill { display: flex; flex-direction: column; padding: 5px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); opacity: .6; }
+.title-pill { display: flex; flex-direction: column; padding: 5px 10px; border-radius: 10px; border: 1px dashed rgba(255,255,255,.14); background: transparent; opacity: .4; filter: grayscale(1); }   /* locked: faint and colourless (v198) */
+.title-pill b { font-weight: 400; }
 .title-pill b { font-family: Georgia, 'Times New Roman', serif; font-size: 14px; }
 .title-pill span { font-size: 11px; color: var(--muted, #9aa); }
-.title-pill.won { opacity: 1; border-color: rgba(201,168,76,.7); background: linear-gradient(180deg, rgba(240,210,122,.18), rgba(201,168,76,.06)); }
-.title-pill.won b { color: #f0d27a; }
-.title-pill.more { opacity: 1; justify-content: center; cursor: pointer; font-family: inherit; color: #cfd6d2; }
+.title-pill.won { opacity: 1; filter: none; border-style: solid; border-color: rgba(201,168,76,.7); background: linear-gradient(180deg, rgba(240,210,122,.18), rgba(201,168,76,.06)); }
+.title-pill.won b { color: #f0d27a; font-weight: 700; }
+.title-pill.more { opacity: .85; filter: none; border-style: solid; justify-content: center; cursor: pointer; font-family: inherit; color: #cfd6d2; }
 .title-pill.more b { font-size: 13px; }
 /* a just-earned game title (v197): slides down from the top, then away */
 .title-banner { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translate(-50%, -140%); z-index: 90; display: flex; gap: 8px; align-items: center; padding: 8px 18px; border-radius: 999px; background: linear-gradient(180deg, #f6dc8a, #c9a84c); color: #1d1405; font-family: Georgia, 'Times New Roman', serif; font-size: 17px; box-shadow: 0 6px 20px rgba(0,0,0,.5); transition: transform .45s cubic-bezier(.2,.9,.3,1.2); pointer-events: none; }
