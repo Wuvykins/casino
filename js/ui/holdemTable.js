@@ -116,8 +116,12 @@ export class HoldemTable {
       handNo: this.handNo, button: this.button, level: this.level, levelBoost: this.levelBoost + newOuts,
       seats: this.seats.map((s, i) => ({ id: s.id, stack: s.stack, out: !!s.out || (i > 0 && s.stack <= 0), tilt: s.mood?.tilt || 0 })),
       humanStats: this.humanStats,
+      inHand: this.liveHand(),
     });
   }
+  // the hand being played, exactly: its deck (as shuffled), who was dealt in, the button, and every action so far —
+  // replaying those actions on the same deck rebuilds it card for card (v200). null between hands.
+  liveHand() { return this.live && this.hand && !this.hand.finished ? this.live : null; }
   restoreTourney(r) {
     this.handNo = r.handNo || 0; this.button = r.button || 0; this.levelBoost = r.levelBoost || 0;
     this.level = Math.min(TOURNEY_BLINDS.length - 1, r.level || 0);
@@ -128,6 +132,7 @@ export class HoldemTable {
       if (s.mood) s.mood.tilt = saved.tilt || 0;
     }
     if (r.humanStats) this.humanStats = { ...this.humanStats, ...r.humanStats };
+    this.pendingHand = r.inHand || null;
   }
 
   // ---------- cash table save ----------
@@ -137,13 +142,14 @@ export class HoldemTable {
     if (this.tourney || this.stopped) return;
     bank.setAtTable({
       game: 'holdem', tableId: this.table.id, stack: this.human.stack, opponents: this.seats.slice(1).map((s) => s.id), savedAt: Date.now(),
-      state: { button: this.button, handNo: this.handNo, seats: this.seats.slice(1).map((s) => ({ id: s.id, stack: s.stack, tilt: s.mood?.tilt || 0 })), humanStats: this.humanStats },
+      state: { button: this.button, handNo: this.handNo, seats: this.seats.slice(1).map((s) => ({ id: s.id, stack: s.stack, tilt: s.mood?.tilt || 0 })), humanStats: this.humanStats, inHand: this.liveHand() },
     });
   }
   restoreCash(st) {
     this.button = st.button || 0; this.handNo = st.handNo || 0;
     for (const saved of st.seats || []) { const s = this.seatById(saved.id); if (!s) continue; s.stack = saved.stack; if (s.mood) s.mood.tilt = saved.tilt || 0; }
     if (st.humanStats) this.humanStats = { ...this.humanStats, ...st.humanStats };
+    this.pendingHand = st.inHand || null;
   }
 
   // Everyone at the table knows everyone else's tendencies (they're friends and family, after all).
@@ -156,7 +162,7 @@ export class HoldemTable {
 
   get human() { return this.seats[0]; }
   get speed() { return bank.state.settings.aiSpeed || 1; }
-  wait(ms) { return sleep(ms / this.speed); }
+  wait(ms) { return this.fastForward ? Promise.resolve() : sleep(ms / this.speed); }
 
   // ---------- DOM ----------
   build() {
@@ -234,7 +240,8 @@ export class HoldemTable {
     }
   }
 
-  async playHand() {
+  // between hands, before the deal: blinds go up, busted cash players rebuy or swap out, someone chats; then save
+  async beforeDeal() {
     if (this.tourney) {
       // blinds climb every few hands
       for (const s of this.seats.slice(1)) if (s.stack <= 0 && !s.out) { s.out = true; this.levelBoost++; this.updateSeat(s); }
@@ -268,17 +275,39 @@ export class HoldemTable {
     }
     this.saveTourney();   // tournament: closing the game from here on resumes at this hand
     this.checkpoint();    // cash table: same idea
-    const players = this.seats.filter((s) => s.stack > 0).map((s) => ({ id: s.id, name: s.name, stack: s.stack, seat: s.seat }));
-    // move the button to the next occupied seat
-    this.button = (this.button + 1) % players.length;
-    this.handNo++;
-    const hand = new Hand({ table: this.game, players, button: this.button, rng: this.rng, deck: this.luckyDeck(players) });
+  }
+  saveLive() { if (this.tourney) this.saveTourney(); else this.checkpoint(); }
+
+  async playHand() {
+    // resumed in the middle of a hand (v200): same deck, same cards, same bets — skip the between-hands business
+    const pending = this.pendingHand; this.pendingHand = null;
+    if (!pending) await this.beforeDeal();
+    const players = pending ? pending.players : this.seats.filter((s) => s.stack > 0).map((s) => ({ id: s.id, name: s.name, stack: s.stack, seat: s.seat }));
+    if (pending) { this.button = pending.button; this.handNo = pending.handNo; }
+    else {
+      // move the button to the next occupied seat
+      this.button = (this.button + 1) % players.length;
+      this.handNo++;
+    }
+    const hand = new Hand({ table: this.game, players, button: this.button, rng: this.rng, deck: pending ? pending.deck : this.luckyDeck(players) });
+    this.live = { button: this.button, handNo: this.handNo, players, deck: hand.deck.slice(), actions: [], voluntary: false, shoved: false };
     this.hand = hand; this.cursor = 0; this.resolveNext = null;
     this.resetHandUI();
     hand.start();
-    await this.drainEvents();
-
     let voluntary = false, shoved = false;
+    if (pending) {
+      for (const a of pending.actions) hand.act(a.id, a.action);
+      Object.assign(this.live, { actions: pending.actions.slice(), voluntary: !!pending.voluntary, shoved: !!pending.shoved });
+      voluntary = !!pending.voluntary; shoved = !!pending.shoved;
+      // draw it all at once: no shuffle, no deal animation, no sounds
+      const play = audio.play; audio.play = () => {}; this.fastForward = true;
+      try { await this.drainEvents(); } finally { this.fastForward = false; audio.play = play; }
+      for (const pl of hand.players) if (pl.folded) this.seatEls[pl.id]?.seatEl.classList.add('folded');
+      this.say(null, 'Picking up right where you left off.');
+    } else {
+      this.saveLive();   // the deal itself is saved: leaving now and coming back gets these same cards
+      await this.drainEvents();
+    }
     while (!hand.finished && !this.stopped) {
       const p = hand.actor;
       const seat = this.seatById(p.id);
@@ -301,10 +330,14 @@ export class HoldemTable {
         if (this.stopped) return;
       }
       hand.act(p.id, action);
+      this.live.actions.push({ id: p.id, action: { type: action.type, ...(action.amount != null ? { amount: action.amount } : {}) } });
+      this.live.voluntary = voluntary; this.live.shoved = shoved;
+      if (!hand.finished) this.saveLive();   // every action is saved, so leaving mid-hand can't reshuffle anything
       this.afterAction(seat, action, legal);
       await this.drainEvents();
     }
     if (this.stopped || !hand.finished) return;   // left mid-hand: the table is gone, nothing to settle
+    this.live = null;   // settled: the saves from here on are between hands
     this.humanStats.hands++; if (voluntary) this.humanStats.vpip++;
     // recent all-ins, weighted toward the last few hands: three shoves in a row ≈ 0.5, five ≈ 0.67; it fades if you stop
     this.humanStats.shoveRate = (this.humanStats.shoveRate || 0) * 0.8 + (shoved ? 0.2 : 0);
@@ -879,7 +912,7 @@ export class HoldemTable {
       title: 'Leave the tournament?', dismissable: true, className: 'tourney-leave',
       body: (el) => el.append(
         h('p', {}, 'Your seat is saved. Come back any time and pick up right where you left off.'),
-        this.hand && !this.hand.finished ? h('p', { class: 'muted small' }, 'The hand in progress starts over when you come back.') : null,
+        this.hand && !this.hand.finished ? h('p', { class: 'muted small' }, 'The hand in progress is saved too — same cards, same bets.') : null,
       ),
       buttons: [
         { label: 'Forfeit', kind: 'danger', value: 'forfeit' },
@@ -902,9 +935,8 @@ export class HoldemTable {
     // trophy is moments away, and saving here would let the deciding hand be played again
     if (this.hand?.finished && (this.human.stack <= 0 || this.seats.filter((x) => x.stack > 0).length <= 1)) return;
     clearTimeout(this.hurryT);
-    // a finished hand you're still in: save it as it ended (its pot is yours to keep); mid-hand: the start-of-hand save
-    // stands and the hand is dealt again; busted: the tournament is already decided and betweenHands settles it
-    if (!bank.state.tourney || (this.hand?.finished && this.human.stack > 0)) this.saveTourney();
+    // save it as it is: a finished hand with its pot settled, or a hand in progress card for card (v200)
+    this.saveTourney();
     this.stopped = true;
     this.unsubBank?.();
     if (this.pendingHuman) this.pendingHuman({ type: 'fold' });   // unblocks the hand loop; it sees `stopped` and does nothing
