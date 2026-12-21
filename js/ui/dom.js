@@ -32,8 +32,10 @@ export const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motio
 export function modal({ title, body, buttons = [], className = '', dismissable = false }) {
   return new Promise((resolve) => {
     const overlay = h('div', { class: 'overlay' });
-    const box = h('div', { class: 'modal ' + className });
+    const box = h('div', { class: 'modal ' + className + (dismissable ? ' has-x' : '') });
     const close = (v) => { overlay.classList.add('closing'); setTimeout(() => overlay.remove(), 180); resolve(v); };
+    // every menu you can back out of gets a red ✕ in its top-right corner (v196); same as tapping outside it
+    if (dismissable) box.append(h('button', { class: 'modal-x', 'aria-label': 'Close', onClick: () => close(null) }, '✕'));
     if (title) box.append(h('h2', {}, title));
     const bodyEl = h('div', { class: 'modal-body' });
     if (typeof body === 'function') body(bodyEl, close); else append(bodyEl, [body]);

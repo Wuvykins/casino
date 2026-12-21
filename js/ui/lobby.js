@@ -262,13 +262,9 @@ export function showSettings(root, ctx, opts = {}) {
           h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s.settings.roomSound !== false ? true : null, onChange: (e) => { bank.setSetting('roomSound', e.target.checked); music.refresh(); } }), 'Lobby room sound'),
           h('div', { class: 'field' }, h('label', {}, 'Opponent speed'), speed),
           h('button', { class: 'btn ghost small radio-link', onClick: () => { audio.play('tap'); page = 'radio'; fromSettings = true; render(); } }, icon('notes'), h('span', {}, 'Casino Radio'), h('span', { class: 'chev' }, '›')),
-          atTable ? null : h('details', {}, h('summary', {}, 'Save data'),
+          // v196: Copy save / Paste save removed (Nic) — only Reset everything is left, tucked away so it isn't tapped by accident
+          atTable ? null : h('details', {}, h('summary', {}, 'Start over'),
             h('div', { class: 'row' },
-              h('button', { class: 'btn ghost', onClick: async () => { await navigator.clipboard?.writeText(bank.exportJSON()); toast('Save copied to clipboard'); } }, 'Copy save'),
-              h('button', { class: 'btn ghost', onClick: async () => {
-                const txt = prompt('Paste a save here'); if (!txt) return;
-                try { bank.importJSON(txt); toast('Save imported'); close(); } catch (e) { toast('That is not a save file'); }
-              } }, 'Paste save'),
               h('button', { class: 'btn danger', onClick: async () => {
                 const ok = await modal({ title: 'Start over?', body: 'This wipes your bank, card and stats.', buttons: [{ label: 'Cancel', kind: 'ghost', value: false }, { label: 'Wipe it', kind: 'danger', value: true }] });
                 if (ok) { bank.reset(); bank.setName(nameIn.value); close(); }
