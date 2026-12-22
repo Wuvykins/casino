@@ -10,5 +10,5 @@ for (let d = 0; d <= 10; d += 1) for (let i = 0; i < 25; i++) {
 if (bad) { console.error(`vault: ${bad} of ${n} boards failed — ${why}`); process.exit(1); }
 if (!(nextDifficulty(5, { restarts: 0, hints: 0, seconds: 20, blocks: 8 }) > 5)) { console.error('vault: a quick clean solve should raise difficulty'); process.exit(1); }
 if (!(nextDifficulty(5, { restarts: 2, hints: 3, seconds: 600, blocks: 8 }) < 5)) { console.error('vault: a struggle should lower difficulty'); process.exit(1); }
-if (payoutFor(0, false) !== 10 || payoutFor(10, true) !== 45) { console.error('vault: payouts off'); process.exit(1); }
+if (payoutFor(0, false) !== 3 || payoutFor(10, true) !== 15) { console.error('vault: payouts off'); process.exit(1); }
 console.log(`vault: ${n} boards across difficulty 0–10, each cleared by replaying its own solution`);

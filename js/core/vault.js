@@ -241,7 +241,9 @@ export function nextDifficulty(diff, { restarts, hints, seconds, blocks }) {
 }
 
 // pay for a solve: $10 at the gentlest, up to $40 at the toughest, +$5 for a clean one (no hints, no starting over)
-export function payoutFor(diff, clean) { return Math.round(10 + Math.max(0, Math.min(10, diff)) * 3) + (clean ? 5 : 0); }
+// v210 (Nic: the casino should be where the money is): $3 + $1 a difficulty step, +$2 for a clean solve — $3–$15.
+export const CLEAN_BONUS = 2;
+export function payoutFor(diff, clean) { return Math.round(3 + Math.max(0, Math.min(10, diff))) + (clean ? CLEAN_BONUS : 0); }
 
 // play a board's own solution forwards (blocks leave the moment they reach their door, as in the game) → solved?
 export function checkSolution(board0) {

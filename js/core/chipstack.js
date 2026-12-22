@@ -153,4 +153,6 @@ export function nextDifficulty(diff, { won, score, target, shuffles }) {
   return Math.max(0, Math.min(10, Math.round(d * 100) / 100));
 }
 // $10 at the gentlest, up to $40 at the toughest, +$5 for a round won without using the reshuffle
-export function payoutFor(diff, clean) { return Math.round(10 + Math.max(0, Math.min(10, diff)) * 3) + (clean ? 5 : 0); }
+// v210 (Nic: the casino should be where the money is): $3 + $1 a difficulty step, +$2 for a clean solve — $3–$15.
+export const CLEAN_BONUS = 2;
+export function payoutFor(diff, clean) { return Math.round(3 + Math.max(0, Math.min(10, diff))) + (clean ? CLEAN_BONUS : 0); }

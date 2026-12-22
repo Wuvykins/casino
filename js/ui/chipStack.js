@@ -7,7 +7,7 @@ import { h, clear, modal, sleep } from './dom.js';
 import { bank, fmt$ } from '../core/bank.js';
 import { audio } from '../core/audio.js';
 import { tierBadge } from './components.js';
-import { SIZE, SHAPES, fits, place, dealHand, anyMove, handEmpty, fullLines, newGame, nextDifficulty, payoutFor } from '../core/chipstack.js';
+import { SIZE, SHAPES, fits, place, dealHand, anyMove, handEmpty, fullLines, newGame, nextDifficulty, payoutFor, CLEAN_BONUS } from '../core/chipstack.js';
 
 const BREATHER_EVERY = 5;
 const LINE_WORDS = ['', 'Nice!', 'Double!', 'Triple!', 'Fantastic!', 'Incredible!', 'Unbelievable!'];
@@ -106,7 +106,7 @@ export class ChipStack {
     this.barFill.style.width = Math.min(100, (g.score / g.target) * 100) + '%';
     const clean = !p.shuffles;
     this.payEl.replaceChildren(h('div', { class: 'pz-pay-label' }, p.breather ? 'An easy round · pays' : 'This round pays'), h('div', { class: 'pz-pay-amt' }, fmt$(payoutFor(g.diff, false))),
-      h('div', { class: 'pz-pay-bonus' + (clean ? '' : ' lost') }, clean ? `+${fmt$(5)} if you don't use New shapes` : 'Clean-round bonus gone'));
+      h('div', { class: 'pz-pay-bonus' + (clean ? '' : ' lost') }, clean ? `+${fmt$(CLEAN_BONUS)} if you don't use New shapes` : 'Clean-round bonus gone'));
     this.shuffleBtn.disabled = p.shuffles >= 1 || this.busy;
     this.shuffleBtn.textContent = p.shuffles >= 1 ? '🔄 Used this round' : '🔄 New shapes';
   }
@@ -218,7 +218,7 @@ export class ChipStack {
     if (!p.breather || !won) p.diff = nextDifficulty(p.diff, { won, score: g.score, target: g.target, shuffles: p.shuffles });
     if (won) {
       const clean = !p.shuffles;
-      const base = payoutFor(g.diff, false), bonus = clean ? 5 : 0;
+      const base = payoutFor(g.diff, false), bonus = clean ? CLEAN_BONUS : 0;
       bank.award(base + bonus, `Chip Stack ${p.level}`);
       this.bankEl.textContent = fmt$(bank.state.bank);
       audio.play('win');
@@ -227,7 +227,7 @@ export class ChipStack {
       const again = await modal({
         title: 'Round won!', className: 'pz-win',
         body: (el) => el.append(h('div', { class: 'pz-win-amt' }, '+' + fmt$(base + bonus)),
-          h('p', {}, `${g.score.toLocaleString()} points. ` + (clean ? `${fmt$(base)} plus a ${fmt$(5)} bonus for not needing new shapes.` : `${fmt$(base)} into the bank.`))),
+          h('p', {}, `${g.score.toLocaleString()} points. ` + (clean ? `${fmt$(base)} plus a ${fmt$(CLEAN_BONUS)} bonus for not needing new shapes.` : `${fmt$(base)} into the bank.`))),
         buttons: [{ label: 'Back to the Parlor', kind: 'ghost', value: false }, { label: 'Next round ›', kind: 'primary', value: true }],
       });
       if (again) { this.cleanup(); this.newRound(); this.render(); } else this.leave();

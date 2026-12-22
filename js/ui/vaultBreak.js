@@ -6,7 +6,7 @@ import { h, clear, modal, sleep } from './dom.js';
 import { bank, fmt$ } from '../core/bank.js';
 import { audio } from '../core/audio.js';
 import { tierBadge } from './components.js';
-import { DIRS, generateBoard, canStep, exitDoor, removeBlock, solved, routeOut, cellsOf, bounds, nextDifficulty, payoutFor } from '../core/vault.js';
+import { DIRS, generateBoard, canStep, exitDoor, removeBlock, solved, routeOut, cellsOf, bounds, nextDifficulty, payoutFor, CLEAN_BONUS } from '../core/vault.js';
 
 const ARROW = { T: '▲', B: '▼', L: '◀', R: '▶' };
 const OUT = { T: [0, -1], B: [0, 1], L: [-1, 0], R: [1, 0] };
@@ -123,7 +123,7 @@ export class VaultBreak {
     const p = this.prog, b = p.board;
     const clean = !p.restarts && !p.hints;
     this.payEl.replaceChildren(h('div', { class: 'pz-pay-label' }, p.breather ? 'An easy one · pays' : 'This vault pays'), h('div', { class: 'pz-pay-amt' }, fmt$(payoutFor(b.diff, false))),
-      h('div', { class: 'pz-pay-bonus' + (clean ? '' : ' lost') }, clean ? `+${fmt$(5)} with no hints or starting over` : 'Clean-solve bonus gone'));
+      h('div', { class: 'pz-pay-bonus' + (clean ? '' : ' lost') }, clean ? `+${fmt$(CLEAN_BONUS)} with no hints or starting over` : 'Clean-solve bonus gone'));
     const left = b.blocks.filter((x) => !x.gone).length;
     this.noteEl.textContent = `${left} block${left === 1 ? '' : 's'} to go`;
   }
@@ -242,7 +242,7 @@ export class VaultBreak {
     const p = this.prog, b = p.board;
     clearInterval(this.timer);
     const clean = !p.restarts && !p.hints;
-    const base = payoutFor(b.diff, false), bonus = clean ? 5 : 0;
+    const base = payoutFor(b.diff, false), bonus = clean ? CLEAN_BONUS : 0;
     bank.award(base + bonus, `Vault Break ${p.level}`);
     this.bankEl.textContent = fmt$(bank.state.bank);
     audio.play('win');
@@ -254,7 +254,7 @@ export class VaultBreak {
     const again = await modal({
       title: 'Vault cracked!', className: 'pz-win',
       body: (el) => el.append(h('div', { class: 'pz-win-amt' }, '+' + fmt$(base + bonus)),
-        h('p', {}, clean ? `Clean solve — ${fmt$(base)} plus a ${fmt$(5)} bonus.` : `${fmt$(base)} into the bank.`)),
+        h('p', {}, clean ? `Clean solve — ${fmt$(base)} plus a ${fmt$(CLEAN_BONUS)} bonus.` : `${fmt$(base)} into the bank.`)),
       buttons: [{ label: 'Back to the Parlor', kind: 'ghost', value: false }, { label: 'Next vault ›', kind: 'primary', value: true }],
     });
     if (again) { this.cleanup(); this.newBoard(); this.render(); } else this.leave();

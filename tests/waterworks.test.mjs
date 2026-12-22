@@ -25,5 +25,5 @@ for (let d = 0; d <= 10; d++) for (const bonus of [false, true]) for (let i = 0;
   if (!isSolved(h, flow(h))) fail(`diff ${d}: following the hints doesn't solve it`);
 }
 if (!(nextDifficulty(5, { restarts: 0, hints: 0, seconds: 20, cells: 20 }) > 5) || !(nextDifficulty(5, { restarts: 2, hints: 3, seconds: 900, cells: 20 }) < 5)) fail('difficulty steering');
-if (payoutFor(0, false) !== 10 || payoutFor(10, true) !== 45 || payoutFor(10, true, true) !== 90) fail('payouts');
+if (payoutFor(0, false) !== 3 || payoutFor(10, true) !== 15 || payoutFor(10, true, true) !== 30) fail('payouts');
 console.log(`waterworks: ${n} boards across difficulty 0–10 (half of them balance bonuses, hot jobs from 7) — each solved by its own answer and by the hints`);

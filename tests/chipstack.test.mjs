@@ -14,5 +14,5 @@ function play(d, seed) { const g = newGame(d, seed); for (let t = 0; t < 500; t+
 let easy = 0, hard = 0; for (let i = 0; i < 80; i++) { if (play(0, i)) easy++; if (play(10, i + 500)) hard++; }
 if (easy < 60 || hard >= easy) fail(`win rates off: easy ${easy}/80, hard ${hard}/80`);
 if (!(nextDifficulty(5, { won: true, score: 1000, target: 1000, shuffles: 0 }) > 5) || !(nextDifficulty(5, { won: false, score: 100, target: 1000, shuffles: 1 }) < 5)) fail('difficulty steering');
-if (payoutFor(0, false) !== 10 || payoutFor(10, true) !== 45) fail('payouts');
+if (payoutFor(0, false) !== 3 || payoutFor(10, true) !== 15) fail('payouts');
 console.log(`chipstack: rules ok; a simple player wins ${easy}/80 easy rounds and ${hard}/80 of the hardest`);

@@ -327,4 +327,6 @@ export function nextDifficulty(diff, { restarts, hints, seconds, cells }) {
   else if (restarts || hints >= 2 || seconds > par * 2.4) d -= 0.25;
   return Math.max(0, Math.min(10, Math.round(d * 100) / 100));
 }
-export function payoutFor(diff, clean, bonus) { return (Math.round(10 + Math.max(0, Math.min(10, diff)) * 3) + (clean ? 5 : 0)) * (bonus ? 2 : 1); }
+// v210 (Nic: the casino should be where the money is): $3 + $1 a difficulty step, +$2 for a clean solve — $3–$15 (Balance bonus doubles it).
+export const CLEAN_BONUS = 2;
+export function payoutFor(diff, clean, bonus) { return (Math.round(3 + Math.max(0, Math.min(10, diff))) + (clean ? CLEAN_BONUS : 0)) * (bonus ? 2 : 1); }

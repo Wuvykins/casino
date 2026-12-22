@@ -9,7 +9,7 @@ import { h, clear, modal, sleep } from './dom.js';
 import { bank, fmt$ } from '../core/bank.js';
 import { audio } from '../core/audio.js';
 import { tierBadge } from './components.js';
-import { BASE, sidesOf, flow, isSolved, basinsRight, generateBoard, hintCell, nextDifficulty, payoutFor } from '../core/waterworks.js';
+import { BASE, sidesOf, flow, isSolved, basinsRight, generateBoard, hintCell, nextDifficulty, payoutFor, CLEAN_BONUS } from '../core/waterworks.js';
 
 const BREATHER_EVERY = 5, BONUS_EVERY = 6;
 const SVG = 'http://www.w3.org/2000/svg';
@@ -185,7 +185,7 @@ export class Waterworks {
     const p = this.prog, b = p.board, f = this.lastFlow || flow(b);
     const clean = !p.restarts && !p.hints;
     this.payEl.replaceChildren(h('div', { class: 'pz-pay-label' }, b.bonus ? 'Bonus · pays double' : p.breather ? 'An easy one · pays' : 'This job pays'), h('div', { class: 'pz-pay-amt' }, fmt$(payoutFor(b.diff, false, b.bonus))),
-      h('div', { class: 'pz-pay-bonus' + (clean ? '' : ' lost') }, clean ? `+${fmt$(b.bonus ? 10 : 5)} with no hints or starting over` : 'Clean-solve bonus gone'));
+      h('div', { class: 'pz-pay-bonus' + (clean ? '' : ' lost') }, clean ? `+${fmt$(CLEAN_BONUS * (b.bonus ? 2 : 1))} with no hints or starting over` : 'Clean-solve bonus gone'));
     const filled = f.basinIn.filter((a) => a > 0).length;
     let note = b.bonus
       ? (filled < 2 ? 'Get water to both basins.' : Math.abs(f.basinIn[0] - f.basinIn[1]) > 1e-9 ? `Not level yet: ${fracText(f.basinIn[0])} and ${fracText(f.basinIn[1])}.` : 'Level!')

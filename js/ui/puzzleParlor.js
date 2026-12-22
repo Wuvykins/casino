@@ -7,9 +7,9 @@ import { audio } from '../core/audio.js';
 import { tierBadge } from './components.js';
 
 export const PUZZLES = [
-  { id: 'vault', name: 'Vault Break', open: true, blurb: 'Drag each block to the door of its own colour. Mind the ice and the crates.', pays: 'Pays $10–$45 a vault' },
-  { id: 'chips', name: 'Chip Stack', open: true, blurb: 'Drag the shapes onto the board. Fill rows and columns to clear them.', pays: 'Pays $10–$45 a round', unit: 'Round' },
-  { id: 'water', name: 'Waterworks', open: true, blurb: 'Turn the pipes to get water to every basin. Every 6th job is a double-pay balance bonus.', pays: 'Pays $10–$45 a job', unit: 'Job' },
+  { id: 'vault', name: 'Vault Break', open: true, blurb: 'Drag each block to the door of its own colour. Mind the ice and the crates.', pays: 'Pays $3–$15 a vault' },
+  { id: 'chips', name: 'Chip Stack', open: true, blurb: 'Drag the shapes onto the board. Fill rows and columns to clear them.', pays: 'Pays $3–$15 a round', unit: 'Round' },
+  { id: 'water', name: 'Waterworks', open: true, blurb: 'Turn the pipes to get water to every basin. Every 6th job is a double-pay balance bonus.', pays: 'Pays $3–$15 a job', unit: 'Job' },
 ];
 
 // a little drawing of each puzzle for its tile (CSS only, no art files)
