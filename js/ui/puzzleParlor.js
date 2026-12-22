@@ -1,5 +1,6 @@
 // The Puzzle Parlor (v202): a quiet room off the lobby with three puzzles. Free to play; each solve pays a little
-// (the card games stay the real money): Vault Break (v202, doors v204), Chip Stack (v203), Ring Toss (v205).
+// (the card games stay the real money): Vault Break (v202, doors v204), Chip Stack (v203), Waterworks (v206; it
+// replaced v205's Ring Toss).
 import { h, clear } from './dom.js';
 import { bank, fmt$ } from '../core/bank.js';
 import { audio } from '../core/audio.js';
@@ -8,7 +9,7 @@ import { tierBadge } from './components.js';
 export const PUZZLES = [
   { id: 'vault', name: 'Vault Break', open: true, blurb: 'Drag each block to the door of its own colour. Mind the ice and the crates.', pays: 'Pays $10–$45 a vault' },
   { id: 'chips', name: 'Chip Stack', open: true, blurb: 'Drag the shapes onto the board. Fill rows and columns to clear them.', pays: 'Pays $10–$45 a round', unit: 'Round' },
-  { id: 'rings', name: 'Ring Toss', open: true, blurb: 'Tap to turn the rings and hooks until they come apart. Watch your turns.', pays: 'Pays $10–$45 a board', unit: 'Board' },
+  { id: 'water', name: 'Waterworks', open: true, blurb: 'Turn the pipes to get water to every basin. Every 6th job is a double-pay balance bonus.', pays: 'Pays $10–$45 a job', unit: 'Job' },
 ];
 
 // a little drawing of each puzzle for its tile (CSS only, no art files)
@@ -21,7 +22,8 @@ function miniArt(id) {
     h('i', { class: 'crate', style: { left: '44%', top: '70%' } }),
     h('i', { class: 'purple h ice', style: { left: '60%', top: '74%', width: '34%' } }));
   if (id === 'chips') return h('div', { class: 'pz-art chips-art' }, ...Array.from({ length: 16 }, (_, i) => h('i', { class: [0, 1, 4, 5, 6, 10, 14, 15].includes(i) ? 'on' : '' })));
-  return h('div', { class: 'pz-art rings-art' }, h('i', { class: 'r1' }), h('i', { class: 'r2' }), h('i', { class: 'r3' }));
+  // Waterworks: a little run of brass pipe with water in it, ending in a basin
+  return h('div', { class: 'pz-art water-art' }, h('i', { class: 'p1' }), h('i', { class: 'p2' }), h('i', { class: 'p3' }), h('i', { class: 'bowl' }));
 }
 
 export function renderPuzzleParlor(root, { onBack, onPlay }) {

@@ -1151,8 +1151,6 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 .chips-art { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px; }
 .chips-art i { border-radius: 4px; background: rgba(255,255,255,.06); }
 .chips-art i.on { background: linear-gradient(180deg, #e8d7a8, #c9a84c); }
-.rings-art i { position: absolute; width: 34%; aspect-ratio: 1; border-radius: 50%; border: 7px solid; border-right-color: transparent !important; }
-.rings-art .r1 { left: 12%; top: 18%; border-color: #c8372d; } .rings-art .r2 { left: 36%; top: 30%; border-color: #2f6fcf; transform: rotate(140deg); } .rings-art .r3 { left: 58%; top: 14%; border-color: #2e9a52; transform: rotate(250deg); }
 
 /* a puzzle screen */
 .puzzle-screen { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(8px + var(--safe-t)) calc(12px + var(--safe-r)) calc(8px + var(--safe-b)) calc(12px + var(--safe-l)); gap: 8px; background: radial-gradient(ellipse at center, #1a5233 0%, #0e3320 60%, #08200f 100%); }
@@ -1257,20 +1255,53 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 @keyframes csNudge { 0%,100% { box-shadow: 0 0 0 0 rgba(246,220,138,0); } 50% { box-shadow: 0 0 0 6px rgba(246,220,138,.6); } }
 .pz-hint.nudge { animation: csNudge 1s ease-in-out infinite; border-color: var(--gold); color: var(--gold); }
 
-/* ================= Ring Toss (v205) ================= */
-.rt-wrap { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; }
-.rt-frame { border-radius: 16px; background: radial-gradient(ellipse at center, #f3ead6 0%, #e2d3b1 100%); box-shadow: 0 0 0 4px #6b4a22, 0 0 0 7px var(--gold), 0 10px 30px rgba(0,0,0,.6); }
-.rt-svg { display: block; touch-action: manipulation; }
-.rt-piece { cursor: pointer; }
-.rt-hit { pointer-events: all; }
-@keyframes rtKnock { 0%,100% { filter: none; } 50% { filter: brightness(1.5) drop-shadow(0 0 .06px #fff); } }
-.rt-piece.rt-knock { animation: rtKnock .35s; }
-@keyframes rtHint { 0%,100% { filter: drop-shadow(0 0 0 rgba(255,214,90,0)); } 50% { filter: drop-shadow(0 0 .12px rgba(255,190,40,1)) brightness(1.15); } }
-.rt-piece.rt-hinted { animation: rtHint .8s ease-in-out infinite; }
-.rt-turns { padding: 8px 12px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid rgba(230,195,106,.35); }
-.rt-turns-n { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(26px, 7vh, 40px); color: #f3ead6; font-weight: 700; line-height: 1.1; }
-.rt-turns-n.low { color: #ff9f94; }
-.rings .pz-side { gap: 8px; }
+/* ================= Waterworks (v206; replaced Ring Toss) ================= */
+.ww-wrap { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; }
+.ww-frame { border-radius: 16px; background: radial-gradient(ellipse at center, #2a4a3a 0%, #17301f 100%); box-shadow: 0 0 0 4px #6b4a22, 0 0 0 7px var(--gold), 0 10px 30px rgba(0,0,0,.6); transition: box-shadow .5s; }
+.ww-frame.done { box-shadow: 0 0 0 4px #6b4a22, 0 0 0 7px var(--gold), 0 0 40px 12px rgba(90,180,240,.6); }
+.ww-svg { display: block; touch-action: none; }
+.ww-bed { fill: #d9c9a3; stroke: #7a5a2a; stroke-width: .05; }
+.ww-tile { fill: #efe3c4; stroke: rgba(122,90,42,.35); stroke-width: .02; }
+.ww-tile.rust { fill: #cdbb9a; }
+.ww-cell { cursor: grab; }
+.ww-cell.fixed:not(.valve) { cursor: not-allowed; }
+.ww-cell * { pointer-events: none; }
+.ww-cell .ww-hit { pointer-events: fill; stroke: none; }   /* only the cell's own square catches a finger — pipe ends poke into the next cell */
+.ww-tap, .ww-basin, .ww-spill { pointer-events: none; }
+.ww-pipe-out { fill: none; stroke: #5d3d10; stroke-width: .4; stroke-linecap: round; stroke-linejoin: round; }
+.ww-pipe { fill: none; stroke: #c8963c; stroke-width: .32; stroke-linecap: round; stroke-linejoin: round; }
+.ww-pipe.rust { stroke: #8f7d64; }
+.ww-channel { fill: none; stroke: #4a3416; stroke-width: .14; stroke-linecap: round; stroke-linejoin: round; }
+.ww-water { fill: none; stroke: #47a8ee; stroke-width: .15; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .16 .1; animation: wwFlow .7s linear infinite; }
+@keyframes wwFlow { to { stroke-dashoffset: -.26; } }
+.ww-joint { fill: #d9a94e; stroke: #5d3d10; stroke-width: .04; }
+.ww-joint.wet { fill: #7fc4f5; }
+.ww-wheel circle { fill: #c8372d; stroke: #6e140e; stroke-width: .04; }
+.ww-wheel .spokes { stroke: #ffd2cc; stroke-width: .05; }
+.ww-wheel .hub { fill: #ffd2cc; }
+.ww-wheel.shut circle:first-child { fill: #a0261d; }
+.ww-gate { stroke: #3a1a10; stroke-width: .09; stroke-linecap: round; }
+.ww-cell.valve { cursor: pointer; }
+.ww-rivet { fill: #8a7a66; }
+.ww-tank { fill: #9aa3ab; stroke: #4c535a; stroke-width: .05; }
+.ww-drop { fill: #47a8ee; }
+.ww-basin-bowl { fill: #e9edf0; stroke: #5a6670; stroke-width: .05; }
+.ww-basin-water { fill: #47a8ee; opacity: .9; }
+.ww-tick { fill: none; stroke: #2e9a52; stroke-width: .07; stroke-linecap: round; stroke-linejoin: round; }
+.ww-gauge.empty { fill: #cfd6dc; font-size: .17px; }
+.ww-gauge { font: 700 .24px Georgia, serif; fill: #f6dc8a; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #1a2a1f; stroke-width: .05px; }
+.ww-spill circle { fill: #47a8ee; animation: wwSpill .6s ease-in infinite; }
+@keyframes wwSpill { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(.35px, 0); opacity: 0; } }
+@keyframes wwWiggle { 0%,100% { translate: 0 0; } 25% { translate: -.06px 0; } 75% { translate: .06px 0; } }
+.ww-cell.ww-wiggle { animation: wwWiggle .3s; }
+@keyframes wwHint { 0%,100% { filter: none; } 50% { filter: drop-shadow(0 0 .1px #fff3b0) brightness(1.25); } }
+.ww-cell.ww-hinted { animation: wwHint .8s ease-in-out infinite; }
+.pz-how.bonus { color: #f6dc8a; font-weight: 700; }
+.water .pz-side { gap: 8px; }
+.water .pz-pay { padding: 6px 12px; }
+.water-art i { position: absolute; background: linear-gradient(180deg, #e0b05a, #a87a2c); border-radius: 6px; box-shadow: inset 0 0 0 3px rgba(60,40,10,.35); }
+.water-art .p1 { left: 8%; top: 20%; width: 45%; height: 14%; } .water-art .p2 { left: 41%; top: 20%; width: 12%; height: 55%; }
+.water-art .p3 { left: 41%; top: 63%; width: 34%; height: 12%; } .water-art .bowl { left: 70%; top: 52%; width: 22%; height: 30%; border-radius: 4px 4px 40% 40%; background: linear-gradient(180deg, #e9edf0 40%, #47a8ee 40%); }
 .pz-btns.row { flex-direction: row; }
 .pz-btns.row > button { flex: 1; padding: 8px 4px; font-size: clamp(13px, 3.2vh, 16px); }
 .rings .pz-pay, .rings .rt-turns { padding: 6px 12px; }
