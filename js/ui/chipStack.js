@@ -123,14 +123,21 @@ export class ChipStack {
     document.body.append(float);
     trayPiece.classList.add('lifted');
     audio.play('tap');
-    // the shape rides above the finger so the finger doesn't hide where it's going
-    const lift = this.cell * 1.2 + (sh.h * this.cell) / 2;
+    // the shape rides above the finger so the finger doesn't hide where it's going. v214 fix (Nic: couldn't put
+    // blocks on the bottom row): with the board now filling the screen's height the finger had no room below it to
+    // reach the bottom row, so near the bottom the lift eases off, and anywhere over the board a shape hanging off
+    // the bottom edge snaps up onto the last rows.
+    const gap = this.cell * 1.2;
     let spot = null;
     const move = (ev) => {
+      const br = this.boardEl.getBoundingClientRect();
+      const ease = Math.max(0, Math.min(1, (br.bottom - ev.clientY) / (this.cell * 2.5)));   // 1 high up → 0 at the bottom edge
+      const lift = gap * ease + (sh.h * this.cell) / 2;
       const fx = ev.clientX - (sh.w * this.cell) / 2, fy = ev.clientY - (sh.h * this.cell) / 2 - lift;
       float.style.transform = `translate(${fx}px, ${fy}px)`;
-      const br = this.boardEl.getBoundingClientRect();
-      const x = Math.round((fx - br.left) / this.cell), y = Math.round((fy - br.top) / this.cell);
+      let x = Math.round((fx - br.left) / this.cell), y = Math.round((fy - br.top) / this.cell);
+      const over = ev.clientX >= br.left - this.cell && ev.clientX <= br.right + this.cell && ev.clientY >= br.top && ev.clientY <= br.bottom + this.cell * 1.5;
+      if (over) { x = Math.max(0, Math.min(SIZE - sh.w, x)); y = Math.max(0, Math.min(SIZE - sh.h, y)); }
       const ok = fits(this.prog.game.board, sh, x, y);
       const key = ok ? x + ',' + y : null;
       if (key !== (spot && spot.key)) { spot = ok ? { x, y, key } : null; this.preview(sh, piece.color, spot); }
