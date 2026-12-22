@@ -1167,38 +1167,47 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 .pz-hint { margin-top: auto; font-size: clamp(14px, 3.6vh, 18px); padding: 10px; }
 .pz-win .pz-win-amt { font-family: Georgia, 'Times New Roman', serif; font-size: 44px; color: var(--gold); text-align: center; font-weight: 700; }
 
-/* Vault Break board */
+/* Vault Break board (v204: coloured doors round the edge, blocks dragged to them) */
 .vb-wrap { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; }
-.vb-board { position: relative; border-radius: 12px; background: #0c2a19; box-shadow: 0 0 0 4px #6b4a22, 0 0 0 7px var(--gold), 0 10px 30px rgba(0,0,0,.6); transition: box-shadow .4s; }
-.vb-board.opened { box-shadow: 0 0 0 4px #6b4a22, 0 0 0 7px var(--gold), 0 0 40px 10px rgba(230,195,106,.55); }
-.vb-grid { position: absolute; inset: 0; border-radius: 12px; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); }
-.vb-bar { position: absolute; padding: 0; border: 0; background: transparent; transition: transform .38s cubic-bezier(.4,0,.9,.6); touch-action: manipulation; }
-.vb-bar::before { content: ''; position: absolute; inset: 3px; border-radius: 10px; background: var(--c1); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.45); border: 2px solid var(--c2); }
-.vb-bar.bump { transition: transform .16s ease-out; }
-.vb-bar.leaving { pointer-events: none; }
-.vb-bar.red { --c1: linear-gradient(180deg, #e0574a, #b3271d); --c2: #ffb0a6; }
-.vb-bar.blue { --c1: linear-gradient(180deg, #4b8de8, #1f57b0); --c2: #a9cbff; }
-.vb-bar.green { --c1: linear-gradient(180deg, #3fbf6a, #1f7f41); --c2: #a8f0bf; }
-.vb-bar.purple { --c1: linear-gradient(180deg, #9a62e0, #5d2fa8); --c2: #d6bcff; }
-.vb-bar.orange { --c1: linear-gradient(180deg, #f2a24a, #c46c14); --c2: #ffd7a8; }
-.vb-bar.teal { --c1: linear-gradient(180deg, #3cc7c0, #17847e); --c2: #aef3ee; }
-.vb-bar.gold { --c1: linear-gradient(180deg, #f1d27a, #b8902e); --c2: #fff0bf; }
-.vb-bar.pink { --c1: linear-gradient(180deg, #ee6fa8, #b2306b); --c2: #ffc0dc; }
-.vb-arrows { position: absolute; inset: 3px; display: flex; align-items: center; justify-content: space-around; color: rgba(255,255,255,.92); font-size: calc(var(--cell) * .34); text-shadow: 0 1px 2px rgba(0,0,0,.5); pointer-events: none; }
-.vb-bar.v .vb-arrows { flex-direction: column; }
-.vb-ice { position: absolute; inset: 3px; border-radius: 10px; background: linear-gradient(135deg, rgba(226,246,255,.92), rgba(150,205,236,.85)); border: 2px solid #eaf8ff; display: grid; place-items: center; transition: opacity .45s, transform .45s; pointer-events: none; }
+.vb-frame { position: relative; border-radius: 14px; background: #3a2612; box-shadow: inset 0 0 0 3px var(--gold), 0 10px 30px rgba(0,0,0,.6); transition: box-shadow .4s; }
+.vb-frame.opened { box-shadow: inset 0 0 0 3px var(--gold), 0 0 40px 10px rgba(230,195,106,.55); }
+.vb-board { position: relative; border-radius: 6px; background: #0c2a19; touch-action: none; }
+.vb-grid { position: absolute; inset: 0; border-radius: 6px; background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: var(--cell) var(--cell); }
+.vb-door { position: absolute; display: flex; align-items: center; justify-content: space-around; border-radius: 7px; background: var(--c1); border: 2px solid var(--c2); box-shadow: 0 2px 5px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.3); color: #fff; font-size: calc(var(--cell) * .3); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.vb-door.v { flex-direction: column; }
+@keyframes vbFlash { 0% { filter: brightness(2.2); } 100% { filter: none; } }
+.vb-door.flash { animation: vbFlash .5s; }
+.vb-block { position: absolute; left: 0; top: 0; transition: transform .09s linear; touch-action: none; cursor: grab; z-index: 1; }
+.vb-block.held { z-index: 3; filter: brightness(1.12) drop-shadow(0 5px 8px rgba(0,0,0,.55)); }
+.vb-block.exiting { transition: transform .38s cubic-bezier(.4,0,.9,.6), opacity .38s; opacity: .2; pointer-events: none; }
+.vb-cell { position: absolute; }
+.vb-face { position: absolute; background: var(--c0); border: 0 solid var(--c2); }
+.vb-face.top { box-shadow: inset 0 3px 0 rgba(255,255,255,.35); }
+.vb-face.bottom { box-shadow: inset 0 -4px 0 rgba(0,0,0,.25); }
+.vb-face.top.bottom { box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.25); }
+.vb-block { filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.vb-block.red, .vb-door.red { --c0: #c9392d; --c1: linear-gradient(180deg, #e0574a, #b3271d); --c2: #ffb0a6; }
+.vb-block.blue, .vb-door.blue { --c0: #3270cc; --c1: linear-gradient(180deg, #4b8de8, #1f57b0); --c2: #a9cbff; }
+.vb-block.green, .vb-door.green { --c0: #2e9f55; --c1: linear-gradient(180deg, #3fbf6a, #1f7f41); --c2: #a8f0bf; }
+.vb-block.purple, .vb-door.purple { --c0: #7b47c4; --c1: linear-gradient(180deg, #9a62e0, #5d2fa8); --c2: #d6bcff; }
+.vb-block.orange, .vb-door.orange { --c0: #dc872f; --c1: linear-gradient(180deg, #f2a24a, #c46c14); --c2: #ffd7a8; }
+.vb-block.teal, .vb-door.teal { --c0: #28a6a0; --c1: linear-gradient(180deg, #3cc7c0, #17847e); --c2: #aef3ee; }
+.vb-block.gold, .vb-door.gold { --c0: #d6b552; --c1: linear-gradient(180deg, #f1d27a, #b8902e); --c2: #fff0bf; }
+.vb-block.pink, .vb-door.pink { --c0: #d24f8b; --c1: linear-gradient(180deg, #ee6fa8, #b2306b); --c2: #ffc0dc; }
+.vb-ice { position: absolute; inset: 3px; border-radius: 8px; background: linear-gradient(135deg, rgba(226,246,255,.88), rgba(150,205,236,.8)); border: 2px solid #eaf8ff; display: grid; place-items: center; transition: opacity .45s, transform .45s; }
 .vb-ice span { font-weight: 900; font-size: calc(var(--cell) * .5); color: #1f4d78; text-shadow: 0 1px 0 #fff; }
 .vb-ice.thaw { opacity: 0; transform: scale(1.15); }
 .vb-crate { position: absolute; display: grid; place-items: center; transition: opacity .5s, transform .5s; }
-.vb-crate::before { content: ''; position: absolute; inset: 3px; border-radius: 6px; background: repeating-linear-gradient(45deg, #c98a45 0 9px, #a9692c 9px 13px); border: 3px solid #7a4a1c; box-shadow: 0 3px 6px rgba(0,0,0,.45); }
-.vb-crate span { position: relative; font-weight: 900; font-size: calc(var(--cell) * .48); color: #fff; text-shadow: 0 2px 0 #5b3210, 0 0 6px rgba(0,0,0,.6); }
+.vb-crate::before { content: ''; position: absolute; inset: 2px; border-radius: 6px; background: repeating-linear-gradient(45deg, #c98a45 0 9px, #a9692c 9px 13px); border: 3px solid #7a4a1c; box-shadow: 0 3px 6px rgba(0,0,0,.45); }
+.vb-crate span { position: relative; font-weight: 900; font-size: calc(var(--cell) * .46); color: #fff; text-shadow: 0 2px 0 #5b3210, 0 0 6px rgba(0,0,0,.6); }
 .vb-crate.broken { opacity: 0; transform: scale(1.3) rotate(8deg); }
-@keyframes vbWiggle { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-.vb-bar.wiggle { animation: vbWiggle .3s; }
-@keyframes vbKnock { 0%,100% { filter: none; } 50% { filter: brightness(1.5); } }
-.knocked { animation: vbKnock .3s; }
+@keyframes vbWiggle { 0%,100% { translate: 0 0; } 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+.vb-block.wiggle { animation: vbWiggle .3s; }
 @keyframes vbHint { 0%,100% { filter: drop-shadow(0 0 0 rgba(255,236,150,0)); } 50% { filter: drop-shadow(0 0 10px rgba(255,236,150,1)); } }
-.vb-bar.hinted { animation: vbHint .8s ease-in-out infinite; z-index: 2; }
+.vb-block.hinted, .vb-door.hinted { animation: vbHint .8s ease-in-out infinite; z-index: 2; }
+.pz-btns { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.pz-btns .pz-hint { margin-top: 0; }
+.pz-restart { font-size: clamp(13px, 3.2vh, 16px); padding: 8px; }
 .vault-art i.red { background: linear-gradient(180deg, #e0574a, #b3271d); } .vault-art i.blue { background: linear-gradient(180deg, #4b8de8, #1f57b0); }
 .vault-art i.gold { background: linear-gradient(180deg, #f1d27a, #b8902e); } .vault-art i.green { background: linear-gradient(180deg, #3fbf6a, #1f7f41); }
 .vault-art i.purple { background: linear-gradient(180deg, #9a62e0, #5d2fa8); }

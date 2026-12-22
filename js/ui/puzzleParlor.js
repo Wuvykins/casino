@@ -6,7 +6,7 @@ import { audio } from '../core/audio.js';
 import { tierBadge } from './components.js';
 
 export const PUZZLES = [
-  { id: 'vault', name: 'Vault Break', open: true, blurb: 'Slide the bars out of the vault. Mind the ice and the crates.', pays: 'Pays $10–$45 a vault' },
+  { id: 'vault', name: 'Vault Break', open: true, blurb: 'Drag each block to the door of its own colour. Mind the ice and the crates.', pays: 'Pays $10–$45 a vault' },
   { id: 'chips', name: 'Chip Stack', open: true, blurb: 'Drag the shapes onto the board. Fill rows and columns to clear them.', pays: 'Pays $10–$45 a round', unit: 'Round' },
   { id: 'rings', name: 'Ring Toss', open: false, blurb: 'Turn the rings until they unhook and pop off.', pays: 'Coming soon' },
 ];
