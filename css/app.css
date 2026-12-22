@@ -1129,11 +1129,37 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 .title-banner .tb-cup { font-size: 20px; }
 
 /* ================= The Puzzle Parlor (v202) ================= */
-/* lobby doorway: a gold plaque on the compass rose */
-.hotspot.parlor { align-items: center; }
-.parlor-plaque { display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border-radius: 14px; background: linear-gradient(180deg, rgba(18,40,28,.92), rgba(8,22,15,.92)); border: 2px solid var(--gold); box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.55), inset 0 0 12px rgba(230,195,106,.18); color: var(--gold); font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: clamp(13px, 3.4vh, 19px); line-height: 1.05; text-align: left; letter-spacing: .02em; }
-.parlor-plaque .pp-icon { font-size: 1.5em; }
-.hotspot.parlor:active .parlor-plaque { transform: scale(.97); }
+/* lobby doorway (v211): a spiral stairwell cut into the floor at the compass rose, with a brass sign in front */
+.hotspot.parlor { align-items: center; overflow: visible; }
+.hotspot.parlor:not(:disabled):hover, .hotspot.parlor:not(:disabled):active { border-color: transparent; background: transparent; }
+.parlor-stairs { position: relative; width: 100%; height: 100%; display: block; pointer-events: none; }
+.pw-scene { position: absolute; left: 50%; top: 50%; width: min(92%, 58vh); aspect-ratio: 1; transform: translate(-50%, -56%); perspective: 900px; container-type: inline-size; }
+.pw-floor { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(63deg); }
+.pw-hole { position: absolute; inset: 7%; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 2px #1a0e08, inset 0 10px 18px rgba(0,0,0,.7);
+  /* the shaft's far wall shows above the steps (we look down into it from the front): panelled wood going into shadow */
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 9%, rgba(0,0,0,.35) 9% 10%), linear-gradient(180deg, #8a5634 0%, #6a4026 14%, #3c2414 30%, #1c0f08 42%, #0c0603 60%); }
+/* the steps: wedges winding round a centre post, darker the deeper they go */
+.pw-steps { position: absolute; inset: 24% 13% -4% 13%; border-radius: 50%; box-shadow: 0 0 18px 6px rgba(0,0,0,.75);
+  background:
+    radial-gradient(circle, #f3d48a 0 7%, #6b4a2a 7.5% 10%, transparent 10.5%),
+    radial-gradient(circle, rgba(10,5,2,0) 10%, rgba(10,5,2,.35) 30%, rgba(10,5,2,.6) 52%, rgba(10,5,2,.25) 70%, rgba(10,5,2,.55) 100%),
+    repeating-conic-gradient(from 10deg, #b07444 0 11deg, #6a4224 11deg 13deg, #c98a52 13deg 21deg, #2a180c 21deg 24deg);
+  animation: pwTurn 60s linear infinite; }
+@keyframes pwTurn { to { transform: rotate(360deg); } }
+.pw-glow { position: absolute; inset: 24% 13% -4% 13%; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,140,.55) 0 9%, rgba(255,190,100,.18) 24%, transparent 46%); mix-blend-mode: screen; animation: pwGlow 3.2s ease-in-out infinite alternate; }
+@keyframes pwGlow { from { opacity: .7; } to { opacity: 1; } }
+/* brass rim, then a rail on posts standing up off the floor */
+.pw-rim { position: absolute; inset: 4.5%; border-radius: 50%; border: 5px solid #b8893a; box-shadow: 0 0 0 2px #4a3010, inset 0 0 0 2px #f2d080, 0 0 14px rgba(0,0,0,.6); }
+.pw-post { position: absolute; left: 50%; top: 50%; width: 3px; height: 10%; margin-left: -1.5px; background: linear-gradient(90deg, #6b4a1a, #f2d080 50%, #6b4a1a); transform-origin: 50% 100%;
+  transform: rotateZ(var(--a)) translateY(-445%) rotateX(-90deg); }
+.pw-rail { position: absolute; inset: 5.5%; border-radius: 50%; border: 3px solid #e6c36a; box-shadow: 0 0 0 1px #4a3010, 0 0 6px rgba(255,220,140,.35); transform: translateZ(10cqw); }
+/* the brass sign on its pole, in front of the stairs */
+.pw-sign { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.pw-sign-plate { display: flex; flex-direction: column; align-items: center; padding: 2px 9px 3px; border-radius: 7px; background: linear-gradient(180deg, #f6dc8a, #c9a84c 60%, #a8862e); color: #2a1a06; border: 1px solid #5a3e10; box-shadow: 0 4px 10px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5); font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: clamp(10px, 2.4vh, 14px); line-height: 1.1; white-space: nowrap; }
+.pw-sign-plate small { font-size: .7em; letter-spacing: .08em; font-weight: 700; opacity: .8; }
+.pw-sign-pole { width: 4px; height: clamp(4px, 1.2vh, 8px); background: linear-gradient(90deg, #5a3e10, #e6c36a, #5a3e10); }
+.hotspot.parlor:active .pw-sign-plate { transform: translateY(1px); filter: brightness(1.08); }
+@media (prefers-reduced-motion: reduce) { .pw-steps, .pw-glow { animation: none; } }
 
 /* the room */
 .pp-intro { text-align: center; color: var(--muted); font-size: clamp(12px, 3vh, 15px); }

@@ -60,8 +60,8 @@ export function renderLobby(root, { onEnter }) {
         style: { left: r.x + '%', top: r.y + '%', width: r.w + '%', height: r.h + '%' },
         disabled: !open,
         onClick: () => { if (id === 'puzzles' && Date.now() - shownAt < 700) return; audio.play('tap'); if (isCashier) showBank(root, { onEnter }); else onEnter(id); },
-      }, id === 'puzzles'   // not in the painting: a gold plaque on the compass rose
-        ? h('span', { class: 'parlor-plaque' }, h('span', { class: 'pp-icon' }, '🧩'), h('span', {}, 'Puzzle', h('br'), 'Parlor'))
+      }, id === 'puzzles'   // not in the painting: a spiral stair going down through the compass rose (v211), with a brass sign
+        ? parlorStairs()
         : isCashier || !open || (broke && !g?.free)   // open games speak for themselves (the signs are in the painting); labels only where they add something
         ? h('span', { class: 'hs-label' }, isCashier ? (broke ? 'Cashier · ask Ken' : 'Cashier') : broke && g.open ? `${g.name} · need money` : `${g.name} · soon`)
         : null));
@@ -451,4 +451,19 @@ export async function askName() {
       else { const once = () => { document.removeEventListener('pointerdown', once, true); document.removeEventListener('keydown', once, true); setTimeout(say, 60); }; document.addEventListener('pointerdown', once, true); document.addEventListener('keydown', once, true); }
     }
   });
+}
+
+// The Puzzle Parlor's way in (v211; Nic: 'make it look like it's below the floor'): a round stairwell cut into the
+// floor, drawn in CSS 3D so it lies flat at the painting's angle — a brass rim, a railing on posts, spiral steps
+// winding down into a warm glow — and a little brass sign on a stand in front.
+function parlorStairs() {
+  const posts = Array.from({ length: 18 }, (_, i) => h('span', { class: 'pw-post', style: `--a:${i * 20}deg` }));
+  return h('span', { class: 'parlor-stairs' },
+    h('span', { class: 'pw-scene' },
+      h('span', { class: 'pw-floor' },
+        h('span', { class: 'pw-hole' }, h('span', { class: 'pw-steps' }), h('span', { class: 'pw-glow' })),
+        h('span', { class: 'pw-rim' }),
+        ...posts,
+        h('span', { class: 'pw-rail' })),
+      h('span', { class: 'pw-sign' }, h('span', { class: 'pw-sign-plate' }, '🧩 Puzzle Parlor', h('small', {}, '▼ DOWNSTAIRS')), h('span', { class: 'pw-sign-pole' }))));
 }
