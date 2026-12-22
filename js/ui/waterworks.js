@@ -58,6 +58,8 @@ export class Waterworks {
     this.frameEl = h('div', { class: 'ww-frame' }, this.svg);
     this.wrap = h('div', { class: 'ww-wrap' }, this.frameEl);
     this.screen.append(h('div', { class: 'pz-body' }, side, this.wrap));
+    // the top bar (Parlor button, title, bank) sits at the head of the side panel so the board gets the full height
+    this.screen.querySelector('.pz-side')?.prepend(this.screen.querySelector('.topbar'));
     this.root.append(this.screen);
     this.layout(); this.draw(); this.updateSide();
     this.timer = setInterval(() => { if (!document.hidden) { p.seconds++; if (p.seconds % 5 === 0) bank.save(); } }, 1000);
@@ -68,9 +70,13 @@ export class Waterworks {
   layout() {
     const b = this.prog.board;
     const r = this.wrap.getBoundingClientRect();
-    const w = b.cols + 1.6, hh = b.rows + 1.6;   // room round the edge for the tap and the basins
-    this.cellPx = Math.floor(Math.min((r.width - 12) / w, (r.height - 12) / hh, 110));
-    this.svg.setAttribute('viewBox', `-1.3 -1.3 ${w} ${hh}`);
+    // the board itself, plus a strip only on the sides that have the tap or a basin sticking out
+    const ends = [b.source, ...b.basins];
+    const out = (side) => (ends.some((o) => o.side === side) ? 1.18 : 0.76);   // 0.76: room for the round pipe ends that poke past the edge
+    const x0 = -out('W'), y0 = -out('N'), x1 = b.cols - 1 + out('E'), y1 = b.rows - 1 + out('S');
+    const w = x1 - x0, hh = y1 - y0;
+    this.cellPx = Math.max(24, Math.floor(Math.min((r.width - 12) / w, (r.height - 12) / hh, 130)));
+    this.svg.setAttribute('viewBox', `${x0} ${y0} ${w} ${hh}`);
     this.svg.style.width = this.cellPx * w + 'px'; this.svg.style.height = this.cellPx * hh + 'px';
   }
 
@@ -127,7 +133,7 @@ export class Waterworks {
 
   outletArt(o, type, amount, f) {
     const [dx, dy] = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }[o.side];
-    const g = sv('g', { transform: `translate(${o.x + dx * 0.95} ${o.y + dy * 0.95}) rotate(${ANG[o.side] + 90})`, class: 'ww-' + type });
+    const g = sv('g', { transform: `translate(${o.x + dx * 0.84} ${o.y + dy * 0.84}) rotate(${ANG[o.side] + 90}) scale(0.85)`, class: 'ww-' + type });
     // a stub of pipe from the board edge to the fixture
     g.append(sv('path', { d: 'M0 0.45 L0 0.05', class: 'ww-pipe-out' }), sv('path', { d: 'M0 0.45 L0 0.05', class: 'ww-pipe' }));
     if (type === 'tap') {

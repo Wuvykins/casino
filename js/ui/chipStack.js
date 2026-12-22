@@ -56,6 +56,8 @@ export class ChipStack {
     this.wrap = h('div', { class: 'cs-wrap' }, h('div', { class: 'cs-frame' }, this.boardEl, this.popEl));
     this.trayEl = h('div', { class: 'cs-tray' });
     this.screen.append(h('div', { class: 'pz-body' }, side, this.wrap, this.trayEl));
+    // the top bar (Parlor button, title, bank) sits at the head of the side panel so the board gets the full height
+    this.screen.querySelector('.pz-side')?.prepend(this.screen.querySelector('.topbar'));
     this.root.append(this.screen);
     this.layout();
     this.paintBoard(); this.paintTray(); this.updateSide();

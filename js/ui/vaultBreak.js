@@ -54,6 +54,8 @@ export class VaultBreak {
     this.frameEl = h('div', { class: 'vb-frame' }, this.boardEl);
     this.wrap = h('div', { class: 'vb-wrap' }, this.frameEl);
     this.screen.append(h('div', { class: 'pz-body' }, side, this.wrap));
+    // the top bar (Parlor button, title, bank) sits at the head of the side panel so the board gets the full height
+    this.screen.querySelector('.pz-side')?.prepend(this.screen.querySelector('.topbar'));
     this.root.append(this.screen);
     this.layout(); this.drawBoard(); this.updateSide();
     this.timer = setInterval(() => { if (!document.hidden) { p.seconds++; if (p.seconds % 5 === 0) bank.save(); } }, 1000);
