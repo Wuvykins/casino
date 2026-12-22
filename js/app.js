@@ -15,6 +15,8 @@ import { renderFarkleSelect } from './ui/farkleSelect.js';
 import { FarkleTable } from './ui/farkleTable.js';
 import { renderSlotsSelect } from './ui/slotsSelect.js';
 import { SlotsTable } from './ui/slotsTable.js';
+import { renderPuzzleParlor } from './ui/puzzleParlor.js';
+import { VaultBreak } from './ui/vaultBreak.js';
 
 const root = $('#app');
 let current = null;
@@ -23,7 +25,18 @@ function goLobby() {
   current = null;
   music.play('lobby');
   music.duck(false);
-  renderLobby(root, { onEnter: (gameId) => { if (gameId === 'holdem') goHoldemSelect(); else if (gameId === 'blackjack') goBlackjackSelect(); else if (gameId === 'cribbage') goCribbageSelect(); else if (gameId === 'farkle') goFarkleSelect(); else if (gameId === 'slots') goSlotsSelect(); } });
+  renderLobby(root, { onEnter: (gameId) => { if (gameId === 'holdem') goHoldemSelect(); else if (gameId === 'blackjack') goBlackjackSelect(); else if (gameId === 'cribbage') goCribbageSelect(); else if (gameId === 'farkle') goFarkleSelect(); else if (gameId === 'slots') goSlotsSelect(); else if (gameId === 'puzzles') goPuzzleParlor(); } });
+}
+// the Puzzle Parlor (v202): free puzzles that pay a little
+function goPuzzleParlor() {
+  current = null;
+  music.duck(true);
+  renderPuzzleParlor(root, {
+    onBack: goLobby,
+    onPlay: (id) => {
+      if (id === 'vault') { current = new VaultBreak(root, { onLeave: goPuzzleParlor }); current.start(); }
+    },
+  });
 }
 function goHoldemSelect() {
   music.duck(true); // keeps playing, much quieter, all the way through the game

@@ -7,6 +7,7 @@ export const LOBBY_HOTSPOTS = {
   blackjack: { x: 60,  y: 26, w: 39, h: 27 },
   cribbage:  { x: 1.5, y: 40, w: 33, h: 41 },
   farkle:    { x: 60,  y: 53, w: 39, h: 29 },
+  puzzles:   { x: 38,  y: 39, w: 20, h: 20 },   // the compass rose in the middle of the floor (v202): no sign in the painting, so it gets its own plaque
 };
 
 // Set to true to see the hotspot boxes clearly while you line them up.

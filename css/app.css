@@ -1124,3 +1124,81 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 .title-banner { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translate(-50%, -140%); z-index: 90; display: flex; gap: 8px; align-items: center; padding: 8px 18px; border-radius: 999px; background: linear-gradient(180deg, #f6dc8a, #c9a84c); color: #1d1405; font-family: Georgia, 'Times New Roman', serif; font-size: 17px; box-shadow: 0 6px 20px rgba(0,0,0,.5); transition: transform .45s cubic-bezier(.2,.9,.3,1.2); pointer-events: none; }
 .title-banner.show { transform: translate(-50%, 0); }
 .title-banner .tb-cup { font-size: 20px; }
+
+/* ================= The Puzzle Parlor (v202) ================= */
+/* lobby doorway: a gold plaque on the compass rose */
+.hotspot.parlor { align-items: center; }
+.parlor-plaque { display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border-radius: 14px; background: linear-gradient(180deg, rgba(18,40,28,.92), rgba(8,22,15,.92)); border: 2px solid var(--gold); box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.55), inset 0 0 12px rgba(230,195,106,.18); color: var(--gold); font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: clamp(13px, 3.4vh, 19px); line-height: 1.05; text-align: left; letter-spacing: .02em; }
+.parlor-plaque .pp-icon { font-size: 1.5em; }
+.hotspot.parlor:active .parlor-plaque { transform: scale(.97); }
+
+/* the room */
+.pp-intro { text-align: center; color: var(--muted); font-size: clamp(12px, 3vh, 15px); }
+.pp-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pp-tile { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 16px; border: 2px solid rgba(230,195,106,.55); background: linear-gradient(180deg, var(--felt), var(--felt-dark)); color: var(--ink); text-align: left; box-shadow: 0 6px 16px rgba(0,0,0,.4), inset 0 0 30px rgba(0,0,0,.25); min-height: 0; }
+.pp-tile:active:not(:disabled) { transform: translateY(1px); }
+.pp-tile.soon { opacity: .45; filter: grayscale(.6); border-style: dashed; }
+.pp-name { font-family: Georgia, 'Times New Roman', serif; color: var(--gold); font-weight: 700; font-size: clamp(16px, 4.4vh, 24px); }
+.pp-blurb { font-size: clamp(11px, 2.8vh, 14px); color: var(--ink); opacity: .85; }
+.pp-foot { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-size: clamp(11px, 2.6vh, 13px); }
+.pp-level { color: var(--gold); font-weight: 700; }
+.pp-pays { color: var(--muted); }
+.pz-art { position: relative; flex: 1; min-height: 50px; border-radius: 10px; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(230,195,106,.25); overflow: hidden; }
+.vault-art i { position: absolute; border-radius: 6px; }
+.vault-art i.h { height: 18%; } .vault-art i.v { width: 13%; }
+.vault-art i.crate { width: 14%; height: 22%; border-radius: 4px; background: repeating-linear-gradient(45deg, #b77a3c 0 6px, #9b6430 6px 9px); }
+.vault-art i.ice { background: linear-gradient(135deg, #d6f1ff, #8fc8e8) !important; }
+.chips-art { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px; }
+.chips-art i { border-radius: 4px; background: rgba(255,255,255,.06); }
+.chips-art i.on { background: linear-gradient(180deg, #e8d7a8, #c9a84c); }
+.rings-art i { position: absolute; width: 34%; aspect-ratio: 1; border-radius: 50%; border: 7px solid; border-right-color: transparent !important; }
+.rings-art .r1 { left: 12%; top: 18%; border-color: #c8372d; } .rings-art .r2 { left: 36%; top: 30%; border-color: #2f6fcf; transform: rotate(140deg); } .rings-art .r3 { left: 58%; top: 14%; border-color: #2e9a52; transform: rotate(250deg); }
+
+/* a puzzle screen */
+.puzzle-screen { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(8px + var(--safe-t)) calc(12px + var(--safe-r)) calc(8px + var(--safe-b)) calc(12px + var(--safe-l)); gap: 8px; background: radial-gradient(ellipse at center, #1a5233 0%, #0e3320 60%, #08200f 100%); }
+.pz-body { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.pz-side { width: clamp(150px, 24vw, 230px); display: flex; flex-direction: column; gap: 10px; }
+.pz-how { font-size: clamp(12px, 3vh, 15px); color: var(--ink); opacity: .9; }
+.pz-pay { padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid rgba(230,195,106,.35); }
+.pz-pay-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.pz-pay-amt { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(22px, 6vh, 32px); color: var(--gold); font-weight: 700; }
+.pz-pay-bonus { font-size: 12px; color: #9fd8a8; } .pz-pay-bonus.lost { color: var(--muted); text-decoration: line-through; }
+.pz-note { font-size: clamp(12px, 3vh, 15px); color: var(--muted); min-height: 2.4em; }
+.pz-hint { margin-top: auto; font-size: clamp(14px, 3.6vh, 18px); padding: 10px; }
+.pz-win .pz-win-amt { font-family: Georgia, 'Times New Roman', serif; font-size: 44px; color: var(--gold); text-align: center; font-weight: 700; }
+
+/* Vault Break board */
+.vb-wrap { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; }
+.vb-board { position: relative; border-radius: 12px; background: #0c2a19; box-shadow: 0 0 0 4px #6b4a22, 0 0 0 7px var(--gold), 0 10px 30px rgba(0,0,0,.6); transition: box-shadow .4s; }
+.vb-board.opened { box-shadow: 0 0 0 4px #6b4a22, 0 0 0 7px var(--gold), 0 0 40px 10px rgba(230,195,106,.55); }
+.vb-grid { position: absolute; inset: 0; border-radius: 12px; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); }
+.vb-bar { position: absolute; padding: 0; border: 0; background: transparent; transition: transform .38s cubic-bezier(.4,0,.9,.6); touch-action: manipulation; }
+.vb-bar::before { content: ''; position: absolute; inset: 3px; border-radius: 10px; background: var(--c1); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.45); border: 2px solid var(--c2); }
+.vb-bar.bump { transition: transform .16s ease-out; }
+.vb-bar.leaving { pointer-events: none; }
+.vb-bar.red { --c1: linear-gradient(180deg, #e0574a, #b3271d); --c2: #ffb0a6; }
+.vb-bar.blue { --c1: linear-gradient(180deg, #4b8de8, #1f57b0); --c2: #a9cbff; }
+.vb-bar.green { --c1: linear-gradient(180deg, #3fbf6a, #1f7f41); --c2: #a8f0bf; }
+.vb-bar.purple { --c1: linear-gradient(180deg, #9a62e0, #5d2fa8); --c2: #d6bcff; }
+.vb-bar.orange { --c1: linear-gradient(180deg, #f2a24a, #c46c14); --c2: #ffd7a8; }
+.vb-bar.teal { --c1: linear-gradient(180deg, #3cc7c0, #17847e); --c2: #aef3ee; }
+.vb-bar.gold { --c1: linear-gradient(180deg, #f1d27a, #b8902e); --c2: #fff0bf; }
+.vb-bar.pink { --c1: linear-gradient(180deg, #ee6fa8, #b2306b); --c2: #ffc0dc; }
+.vb-arrows { position: absolute; inset: 3px; display: flex; align-items: center; justify-content: space-around; color: rgba(255,255,255,.92); font-size: calc(var(--cell) * .34); text-shadow: 0 1px 2px rgba(0,0,0,.5); pointer-events: none; }
+.vb-bar.v .vb-arrows { flex-direction: column; }
+.vb-ice { position: absolute; inset: 3px; border-radius: 10px; background: linear-gradient(135deg, rgba(226,246,255,.92), rgba(150,205,236,.85)); border: 2px solid #eaf8ff; display: grid; place-items: center; transition: opacity .45s, transform .45s; pointer-events: none; }
+.vb-ice span { font-weight: 900; font-size: calc(var(--cell) * .5); color: #1f4d78; text-shadow: 0 1px 0 #fff; }
+.vb-ice.thaw { opacity: 0; transform: scale(1.15); }
+.vb-crate { position: absolute; display: grid; place-items: center; transition: opacity .5s, transform .5s; }
+.vb-crate::before { content: ''; position: absolute; inset: 3px; border-radius: 6px; background: repeating-linear-gradient(45deg, #c98a45 0 9px, #a9692c 9px 13px); border: 3px solid #7a4a1c; box-shadow: 0 3px 6px rgba(0,0,0,.45); }
+.vb-crate span { position: relative; font-weight: 900; font-size: calc(var(--cell) * .48); color: #fff; text-shadow: 0 2px 0 #5b3210, 0 0 6px rgba(0,0,0,.6); }
+.vb-crate.broken { opacity: 0; transform: scale(1.3) rotate(8deg); }
+@keyframes vbWiggle { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.vb-bar.wiggle { animation: vbWiggle .3s; }
+@keyframes vbKnock { 0%,100% { filter: none; } 50% { filter: brightness(1.5); } }
+.knocked { animation: vbKnock .3s; }
+@keyframes vbHint { 0%,100% { filter: drop-shadow(0 0 0 rgba(255,236,150,0)); } 50% { filter: drop-shadow(0 0 10px rgba(255,236,150,1)); } }
+.vb-bar.hinted { animation: vbHint .8s ease-in-out infinite; z-index: 2; }
+.vault-art i.red { background: linear-gradient(180deg, #e0574a, #b3271d); } .vault-art i.blue { background: linear-gradient(180deg, #4b8de8, #1f57b0); }
+.vault-art i.gold { background: linear-gradient(180deg, #f1d27a, #b8902e); } .vault-art i.green { background: linear-gradient(180deg, #3fbf6a, #1f7f41); }
+.vault-art i.purple { background: linear-gradient(180deg, #9a62e0, #5d2fa8); }

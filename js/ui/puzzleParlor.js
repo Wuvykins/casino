@@ -1,0 +1,47 @@
+// The Puzzle Parlor (v202): a quiet room off the lobby with three puzzles. Free to play; each solve pays a little
+// (the card games stay the real money). Vault Break is open; Chip Stack and Ring Toss come next.
+import { h, clear } from './dom.js';
+import { bank, fmt$ } from '../core/bank.js';
+import { audio } from '../core/audio.js';
+import { tierBadge } from './components.js';
+
+export const PUZZLES = [
+  { id: 'vault', name: 'Vault Break', open: true, blurb: 'Slide the bars out of the vault. Mind the ice and the crates.', pays: 'Pays $10–$45 a vault' },
+  { id: 'chips', name: 'Chip Stack', open: false, blurb: 'Fit the shapes on the board and clear rows and columns.', pays: 'Coming soon' },
+  { id: 'rings', name: 'Ring Toss', open: false, blurb: 'Turn the rings until they unhook and pop off.', pays: 'Coming soon' },
+];
+
+// a little drawing of each puzzle for its tile (CSS only, no art files)
+function miniArt(id) {
+  if (id === 'vault') return h('div', { class: 'pz-art vault-art' },
+    h('i', { class: 'red h', style: { left: '8%', top: '12%', width: '52%' } }),
+    h('i', { class: 'blue v', style: { left: '66%', top: '10%', height: '56%' } }),
+    h('i', { class: 'gold h', style: { left: '20%', top: '46%', width: '40%' } }),
+    h('i', { class: 'green v', style: { left: '8%', top: '40%', height: '50%' } }),
+    h('i', { class: 'crate', style: { left: '44%', top: '70%' } }),
+    h('i', { class: 'purple h ice', style: { left: '60%', top: '74%', width: '34%' } }));
+  if (id === 'chips') return h('div', { class: 'pz-art chips-art' }, ...Array.from({ length: 16 }, (_, i) => h('i', { class: [0, 1, 4, 5, 6, 10, 14, 15].includes(i) ? 'on' : '' })));
+  return h('div', { class: 'pz-art rings-art' }, h('i', { class: 'r1' }), h('i', { class: 'r2' }), h('i', { class: 'r3' }));
+}
+
+export function renderPuzzleParlor(root, { onBack, onPlay }) {
+  clear(root);
+  const screen = h('div', { class: 'select-screen puzzle-parlor' });
+  screen.append(h('div', { class: 'topbar' },
+    h('button', { class: 'btn ghost leave-btn', onClick: () => { audio.play('tap'); onBack(); } }, '‹ Lobby'),
+    h('h2', {}, 'The Puzzle Parlor'),
+    h('div', { class: 'topbar-bank' }, 'Bank ', h('b', {}, fmt$(bank.state.bank)), ' · ', tierBadge(bank.tier)),
+  ));
+  screen.append(h('div', { class: 'pp-intro' }, 'Free to play. Every puzzle you solve pays a little — the tougher it gets, the more it pays.'));
+  const tiles = h('div', { class: 'pp-tiles' }, PUZZLES.map((pz) => {
+    const prog = pz.open ? bank.puzzle(pz.id) : null;
+    return h('button', { class: 'pp-tile' + (pz.open ? '' : ' soon'), disabled: !pz.open, onClick: () => { audio.play('tap'); onPlay(pz.id); } },
+      miniArt(pz.id),
+      h('div', { class: 'pp-name' }, pz.name),
+      h('div', { class: 'pp-blurb' }, pz.blurb),
+      h('div', { class: 'pp-foot' }, pz.open ? h('span', { class: 'pp-level' }, prog.board ? `Level ${prog.level} · in progress` : `Level ${prog.level}`) : null, h('span', { class: 'pp-pays' }, pz.pays)),
+    );
+  }));
+  screen.append(tiles);
+  root.append(screen);
+}

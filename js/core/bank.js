@@ -73,6 +73,17 @@ export const bank = {
     this.save();
     return change;
   },
+  // money won outside a table (the Puzzle Parlor, v202): straight into the bank, one statement line
+  award(amount, label) {
+    if (!amount) return null;
+    this.state.bank += amount;
+    this.log('win', amount, label);
+    const change = this.reevaluateTier();
+    this.save();
+    return change;
+  },
+  // Puzzle Parlor progress per puzzle: { level, diff, board, … } (v202)
+  puzzle(id) { const p = this.state.puzzles || (this.state.puzzles = {}); return p[id] || (p[id] = { level: 1, diff: 1 }); },
   reevaluateTier() {
     const old = this.tier;
     const now = tierFor(this.state.bank);

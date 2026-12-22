@@ -24,6 +24,7 @@ const GAMES = [
   { id: 'slots', name: 'Slots', sub: 'Van Halen · Hot for Jackpot', open: true, icon: '7' },
   { id: 'farkle', name: 'Farkle', sub: 'First to 10,000', open: true, icon: '⚄' },
   { id: 'cribbage', name: 'Cribbage', sub: 'First to 121', open: true, icon: '15' },
+  { id: 'puzzles', name: 'Puzzle Parlor', sub: 'Free puzzles that pay a little', open: true, icon: '🧩', free: true },
 ];
 
 export function renderLobby(root, { onEnter }) {
@@ -33,6 +34,9 @@ export function renderLobby(root, { onEnter }) {
   const floor = h('div', { class: 'lobby' });
   const hasFloorArt = assets.bg(floor, 'lobby.floor');
   const broke = s.bank < cheapestBuyIn();
+  // a tap that skipped the intro (or a quick double tap) can land on the floor as it appears — the Puzzle Parlor plaque
+  // sits right in the middle — so that doorway ignores taps for a moment after the lobby shows (v202)
+  const shownAt = Date.now();
 
   const header = h('div', { class: 'lobby-header' },
     h('div', { class: 'lobby-title' }, h('h1', {}, 'The Casino'), h('div', { class: 'welcome' }, `Welcome back, ${s.playerName || 'friend'}.`)),
@@ -52,11 +56,13 @@ export function renderLobby(root, { onEnter }) {
       const isCashier = id === 'cashier';
       const open = isCashier || g?.open;
       spots.append(h('button', {
-        class: 'hotspot' + (open ? '' : ' closed') + (broke && g?.open ? ' broke' : ''), 'data-game': id, title: isCashier ? 'Cashier' : g.name,
+        class: 'hotspot' + (open ? '' : ' closed') + (broke && g?.open && !g.free ? ' broke' : '') + (id === 'puzzles' ? ' parlor' : ''), 'data-game': id, title: isCashier ? 'Cashier' : g.name,
         style: { left: r.x + '%', top: r.y + '%', width: r.w + '%', height: r.h + '%' },
         disabled: !open,
-        onClick: () => { audio.play('tap'); if (isCashier) showBank(root, { onEnter }); else onEnter(id); },
-      }, isCashier || !open || broke   // open games speak for themselves (the signs are in the painting); labels only where they add something
+        onClick: () => { if (id === 'puzzles' && Date.now() - shownAt < 700) return; audio.play('tap'); if (isCashier) showBank(root, { onEnter }); else onEnter(id); },
+      }, id === 'puzzles'   // not in the painting: a gold plaque on the compass rose
+        ? h('span', { class: 'parlor-plaque' }, h('span', { class: 'pp-icon' }, '🧩'), h('span', {}, 'Puzzle', h('br'), 'Parlor'))
+        : isCashier || !open || (broke && !g?.free)   // open games speak for themselves (the signs are in the painting); labels only where they add something
         ? h('span', { class: 'hs-label' }, isCashier ? (broke ? 'Cashier · ask Ken' : 'Cashier') : broke && g.open ? `${g.name} · need money` : `${g.name} · soon`)
         : null));
     }
@@ -71,10 +77,10 @@ export function renderLobby(root, { onEnter }) {
   }
 
   const doors = h('div', { class: 'doors' }, GAMES.map((g) => {
-    const door = h('button', { class: 'door' + (g.open ? '' : ' closed') + (broke && g.open ? ' broke' : ''), disabled: !g.open, onClick: () => { audio.play('tap'); onEnter(g.id); } },
+    const door = h('button', { class: 'door' + (g.open ? '' : ' closed') + (broke && g.open && !g.free ? ' broke' : ''), disabled: !g.open, onClick: () => { audio.play('tap'); onEnter(g.id); } },
       h('div', { class: 'door-icon' }, g.icon),
       h('div', { class: 'door-name' }, g.name),
-      h('div', { class: 'door-sub' }, broke && g.open ? 'You need money to play' : g.sub),
+      h('div', { class: 'door-sub' }, broke && g.open && !g.free ? 'You need money to play' : g.sub),
     );
     assets.bg(door, 'lobby.door.' + g.id);
     return door;
@@ -205,7 +211,7 @@ export function showBank(root, ctx) {
         })(),
         h('h3', {}, 'Recent transactions'),
         h('div', { class: 'txlist' }, s.transactions.length ? s.transactions.slice(0, 4).map((tx) => h('div', { class: 'tx ' + tx.type },
-          h('span', { class: 'tx-type' }, tx.type === 'buyin' ? 'Buy-in' : tx.type === 'cashout' ? 'Cash out' : 'Bailout'),
+          h('span', { class: 'tx-type' }, tx.type === 'buyin' ? 'Buy-in' : tx.type === 'cashout' ? 'Cash out' : tx.type === 'win' ? 'Puzzle' : 'Bailout'),
           h('span', { class: 'tx-table' }, tx.table || ''),
           h('span', { class: 'tx-amt ' + (tx.amount < 0 ? 'neg' : 'pos') }, (tx.amount > 0 ? '+' : '') + fmt$(tx.amount)),
           h('span', { class: 'tx-after' }, fmt$(tx.bankAfter)),
