@@ -1281,6 +1281,23 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 @keyframes wwFlow { to { stroke-dashoffset: -.26; } }
 .ww-joint { fill: #d9a94e; stroke: #5d3d10; stroke-width: .04; }
 .ww-joint.wet { fill: #7fc4f5; }
+/* heat (v208): hot water, the boiler, hot / cold basins */
+.ww-water.hot { stroke: #f08a2a; }
+.ww-joint.wet.hot { fill: #ffb86b; }
+.ww-basin-water.hot { fill: #f08a2a; }
+.ww-basin-bowl.need-hot { stroke: #d2452c; stroke-width: .09; }
+.ww-basin-bowl.need-cold { stroke: #3d8fd6; stroke-width: .09; }
+.ww-need.hot path { fill: #e0562f; stroke: #7a1c0c; stroke-width: .02; }
+.ww-need.cold path { fill: none; stroke: #2a73b8; stroke-width: .035; stroke-linecap: round; }
+.ww-tick.wrong { stroke: #d2452c; }
+.ww-boiler .body { fill: #3b3633; stroke: #1c1918; stroke-width: .05; }
+.ww-boiler .flame { fill: #7a4a2a; }
+.ww-boiler.lit .body { fill: #4a3a30; filter: drop-shadow(0 0 .08px #ff8a2a); }
+.ww-boiler.lit .flame { fill: #ff9a3a; animation: wwFlicker .5s ease-in-out infinite alternate; transform-origin: 0 .1px; }
+@keyframes wwFlicker { from { transform: scale(1, 1); } to { transform: scale(.92, 1.08); } }
+.ww-boiler .reach-bg { fill: #f6dc8a; stroke: #5d3d10; stroke-width: .02; }
+.ww-boiler .reach { font: 700 .15px Georgia, serif; fill: #3a2410; text-anchor: middle; }
+.pz-how.heat { color: #ffc69a; font-weight: 700; }
 .ww-wheel circle { fill: #c8372d; stroke: #6e140e; stroke-width: .04; }
 .ww-wheel .spokes { stroke: #ffd2cc; stroke-width: .05; }
 .ww-wheel .hub { fill: #ffd2cc; }
