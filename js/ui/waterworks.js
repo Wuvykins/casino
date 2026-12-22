@@ -7,9 +7,10 @@
 // Free to play; each solve pays a little. Difficulty moves by itself.
 import { h, clear, modal, sleep } from './dom.js';
 import { bank, fmt$ } from '../core/bank.js';
+import { earnFeat } from './titleBanner.js';
 import { audio } from '../core/audio.js';
 import { tierBadge } from './components.js';
-import { BASE, sidesOf, flow, isSolved, basinsRight, generateBoard, hintCell, nextDifficulty, payoutFor, CLEAN_BONUS } from '../core/waterworks.js';
+import { BASE, sidesOf, sameRot, flow, isSolved, basinsRight, generateBoard, hintCell, nextDifficulty, payoutFor, CLEAN_BONUS } from '../core/waterworks.js';
 
 const BREATHER_EVERY = 5, BONUS_EVERY = 6;
 const SVG = 'http://www.w3.org/2000/svg';
@@ -244,6 +245,9 @@ export class Waterworks {
       }
       c.rot = (((c.rot + k) % 4) + 4) % 4;
       this.prog.board.moves++;
+      // Master Plumber (v213) counts moves that don't land a piece where the answer has it
+      const ans = this.prog.board.solution?.[i];
+      if (ans && !sameRot(c, c.rot, ans.rot)) this.prog.board.wrong = (this.prog.board.wrong || 0) + 1;
       audio.play('chip');
       this.after();
     };
@@ -253,6 +257,8 @@ export class Waterworks {
   toggleValve(c) {
     c.open = !c.open;
     this.prog.board.moves++;
+    const ans = this.prog.board.solution?.[this.prog.board.cells.indexOf(c)];
+    if (ans && !!ans.open !== c.open) this.prog.board.wrong = (this.prog.board.wrong || 0) + 1;
     audio.play(c.open ? 'deal' : 'check');
     this.after();
   }
@@ -300,6 +306,10 @@ export class Waterworks {
     const clean = !p.restarts && !p.hints;
     const base = payoutFor(b.diff, false, b.bonus), total = payoutFor(b.diff, clean, b.bonus);
     bank.award(total, b.bonus ? 'Waterworks bonus' : `Waterworks ${p.level}`);
+    // titles (v213)
+    if (clean && b.diff >= 8 && !b.wrong) earnFeat('plumber');
+    if (clean && b.bonus) earnFeat('levelHeaded');
+    earnFeat('parlorSolves');
     this.bankEl.textContent = fmt$(bank.state.bank);
     audio.play('win');
     if (!p.breather && !b.bonus) p.diff = nextDifficulty(p.diff, { restarts: p.restarts, hints: p.hints, seconds: p.seconds, cells: b.cells.length });

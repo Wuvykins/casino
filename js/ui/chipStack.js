@@ -5,6 +5,7 @@
 // round is an easier breather.
 import { h, clear, modal, sleep } from './dom.js';
 import { bank, fmt$ } from '../core/bank.js';
+import { earnFeat } from './titleBanner.js';
 import { audio } from '../core/audio.js';
 import { tierBadge } from './components.js';
 import { SIZE, SHAPES, fits, place, dealHand, anyMove, handEmpty, fullLines, newGame, nextDifficulty, payoutFor, CLEAN_BONUS } from '../core/chipstack.js';
@@ -166,6 +167,7 @@ export class ChipStack {
     const r = place(g, slot, x, y);
     if (!r) { this.busy = false; return; }
     audio.play('chip');
+    if (r.lines >= 3) earnFeat('fullHouse');   // Full House (v213)
     if (r.lines) {
       this.paintCells(landed);
       for (const i of r.cleared) this.cells[i].classList.add('clearing');
@@ -220,6 +222,8 @@ export class ChipStack {
       const clean = !p.shuffles;
       const base = payoutFor(g.diff, false), bonus = clean ? CLEAN_BONUS : 0;
       bank.award(base + bonus, `Chip Stack ${p.level}`);
+      if (clean && g.diff >= 8) earnFeat('stackMaster');   // titles (v213)
+      earnFeat('parlorSolves');
       this.bankEl.textContent = fmt$(bank.state.bank);
       audio.play('win');
       p.level++; p.won = (p.won || 0) + 1;

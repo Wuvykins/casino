@@ -4,6 +4,7 @@
 // Difficulty moves by itself — up when it's going well, back down when it isn't — with an easy breather every fifth.
 import { h, clear, modal, sleep } from './dom.js';
 import { bank, fmt$ } from '../core/bank.js';
+import { earnFeat } from './titleBanner.js';
 import { audio } from '../core/audio.js';
 import { tierBadge } from './components.js';
 import { DIRS, generateBoard, canStep, exitDoor, removeBlock, solved, routeOut, cellsOf, bounds, nextDifficulty, payoutFor, CLEAN_BONUS } from '../core/vault.js';
@@ -244,6 +245,8 @@ export class VaultBreak {
     const clean = !p.restarts && !p.hints;
     const base = payoutFor(b.diff, false), bonus = clean ? CLEAN_BONUS : 0;
     bank.award(base + bonus, `Vault Break ${p.level}`);
+    if (clean && b.diff >= 8) earnFeat('safecracker');   // titles (v213)
+    earnFeat('parlorSolves');
     this.bankEl.textContent = fmt$(bank.state.bank);
     audio.play('win');
     if (!p.breather) p.diff = nextDifficulty(p.diff, { restarts: p.restarts, hints: p.hints, seconds: p.seconds, blocks: b.blocks.length });

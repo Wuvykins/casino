@@ -10,6 +10,13 @@ export const GAME_TITLES = [
   { id: 'hothand',  name: 'Hot Hand',     game: 'Farkle',    feat: 'bigTurns', per: 1,  how: 'Bank 2,000+ points in one turn' },
   { id: 'jackpot',  name: 'Jackpot Joe',  game: 'Slots',     feat: 'jackpots', per: 1,  how: 'Hit the jackpot' },
   { id: 'pottaker', name: 'Pot Taker',    game: "Hold'em",   feat: 'bigPots',  per: 1,  how: 'Win a pot of 100 big blinds or more at a cash table' },
+  // the Puzzle Parlor (v213)
+  { id: 'plumber',  name: 'Master Plumber', game: 'Waterworks',    feat: 'plumber',      per: 1,   how: 'Finish a Waterworks job at difficulty 8 or higher without one wrong move — every turn and valve right first time, no hints or starting over' },
+  { id: 'level',    name: 'Level Headed',   game: 'Waterworks',    feat: 'levelHeaded',  per: 1,   how: 'Get a Balance bonus perfectly level with no hints or starting over' },
+  { id: 'safe',     name: 'Safecracker',    game: 'Vault Break',   feat: 'safecracker',  per: 1,   how: 'Open a vault at difficulty 8 or higher with no hints or starting over' },
+  { id: 'stack',    name: 'Stack Master',   game: 'Chip Stack',    feat: 'stackMaster',  per: 1,   how: 'Win a Chip Stack round at difficulty 8 or higher without using New shapes' },
+  { id: 'fullhouse',name: 'Full House',     game: 'Chip Stack',    feat: 'fullHouse',    per: 1,   how: 'Clear 3 or more lines with one shape' },
+  { id: 'regular',  name: 'Parlor Regular', game: 'Puzzle Parlor', feat: 'parlorSolves', per: 100, how: 'Solve 100 puzzles in the Puzzle Parlor' },
 ];
 
 // every title, tournaments first, with its current count
