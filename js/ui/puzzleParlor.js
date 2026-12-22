@@ -1,5 +1,5 @@
 // The Puzzle Parlor (v202): a quiet room off the lobby with three puzzles. Free to play; each solve pays a little
-// (the card games stay the real money). Vault Break (v202) and Chip Stack (v203) are open; Ring Toss comes next.
+// (the card games stay the real money): Vault Break (v202, doors v204), Chip Stack (v203), Ring Toss (v205).
 import { h, clear } from './dom.js';
 import { bank, fmt$ } from '../core/bank.js';
 import { audio } from '../core/audio.js';
@@ -8,7 +8,7 @@ import { tierBadge } from './components.js';
 export const PUZZLES = [
   { id: 'vault', name: 'Vault Break', open: true, blurb: 'Drag each block to the door of its own colour. Mind the ice and the crates.', pays: 'Pays $10–$45 a vault' },
   { id: 'chips', name: 'Chip Stack', open: true, blurb: 'Drag the shapes onto the board. Fill rows and columns to clear them.', pays: 'Pays $10–$45 a round', unit: 'Round' },
-  { id: 'rings', name: 'Ring Toss', open: false, blurb: 'Turn the rings until they unhook and pop off.', pays: 'Coming soon' },
+  { id: 'rings', name: 'Ring Toss', open: true, blurb: 'Tap to turn the rings and hooks until they come apart. Watch your turns.', pays: 'Pays $10–$45 a board', unit: 'Board' },
 ];
 
 // a little drawing of each puzzle for its tile (CSS only, no art files)
