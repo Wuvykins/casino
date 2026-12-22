@@ -35,9 +35,13 @@ for (const [size, viewport, notch] of [['phone', { width: 844, height: 390 }, tr
   const card = await page.$('.lobby .card-slot, .lobby .ccard, .lobby .bank-card, .lobby .creditcard'); if (card) { await card.click(); await shot('bank-card'); await closeAll(); }
   const cashier = await page.$('button.hotspot[data-game="cashier"]'); if (cashier) { await cashier.click(); await shot('cashier'); await closeAll(); }
   for (const game of ['holdem', 'blackjack', 'cribbage', 'farkle', 'slots']) {
-    await page.click(`button.hotspot[data-game="${game}"]`); await page.waitForSelector('.select-screen'); await shot(`${game}-select`);
-    await page.click('.table-tile:not(.locked):not(.poor)'); await page.waitForSelector('.overlay .modal'); await shot(`${game}-sit`);
-    await page.click('.overlay button:has-text("Sit down")'); await page.waitForSelector('.table-screen'); await page.waitForTimeout(2600); await shot(`${game}-table`);
+    await page.click(`button.hotspot[data-game="${game}"]`);
+    if (game !== 'slots') {   // the slots (v209, tokens) go straight to the machine: no table to pick
+      await page.waitForSelector('.select-screen'); await shot(`${game}-select`);
+      await page.click('.table-tile:not(.locked):not(.poor)'); await page.waitForSelector('.overlay .modal'); await shot(`${game}-sit`);
+      await page.click('.overlay button:has-text("Sit down")');
+    }
+    await page.waitForSelector('.table-screen'); await page.waitForTimeout(2600); await shot(`${game}-table`);
     const gear = await page.$('.gear-btn'); if (gear) { await gear.click(); await shot(`${game}-settings`); await closeAll(); }
     await page.click('.leave-btn'); await page.waitForTimeout(450);
     if (await page.$('.overlay')) await shot(`${game}-leave`);

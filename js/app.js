@@ -13,7 +13,6 @@ import { renderCribbageSelect } from './ui/cribbageSelect.js';
 import { CribbageTable } from './ui/cribbageTable.js';
 import { renderFarkleSelect } from './ui/farkleSelect.js';
 import { FarkleTable } from './ui/farkleTable.js';
-import { renderSlotsSelect } from './ui/slotsSelect.js';
 import { SlotsTable } from './ui/slotsTable.js';
 import { renderPuzzleParlor } from './ui/puzzleParlor.js';
 import { VaultBreak } from './ui/vaultBreak.js';
@@ -185,15 +184,11 @@ function playIntro(splash) {
   return { done, loaded() { loadedFlag = true; hurry(); } };
 }
 
+// Slots (v209): no table to pick and nothing to buy in — straight to the machine, which runs on tokens
 function goSlotsSelect() {
   music.duck(true);
-  renderSlotsSelect(root, {
-    onBack: goLobby,
-    onSit: (table, buyIn) => {
-      current = new SlotsTable(root, table, buyIn, { onLeave: goLobby });
-      current.run().catch((err) => { console.error(err); goLobby(); });
-    },
-  });
+  current = new SlotsTable(root, { onLeave: goLobby });
+  current.run().catch((err) => { console.error(err); goLobby(); });
 }
 
 async function boot() {

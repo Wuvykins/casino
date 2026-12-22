@@ -17,7 +17,7 @@ import { showSettings, noteButton, icon } from './lobby.js';
 import { championship } from './championship.js';
 import { showHandRankings } from './handRankings.js';
 import { amountStepper } from './stepper.js';
-import { earnFeat } from './titleBanner.js';
+import { earnFeat, earnToken } from './titleBanner.js';
 
 // tournament chips are counted, not dollars
 export const fmtChips = (n) => Math.round(n).toLocaleString('en-US');
@@ -837,6 +837,7 @@ export class HoldemTable {
         if (place === 1) {   // the ceremony: victory fanfare, chip rain, an applauding guest and the prize plaque (it has its own Collect)
           await this.wait(500);
           await championship({ winner: human.name, prize: this.payout, players: this.seats.length, tableName: this.table.name, title: this.table.title, titleCount: record.wins });
+          earnToken();   // a tournament win is worth a slot token (v209)
           await this.leave(); return false;
         }
         if (this.payout) { audio.play('win'); await this.wait(300); }

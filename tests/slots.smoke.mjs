@@ -34,38 +34,50 @@ await page.waitForSelector('.lobby');
 await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('casino.save.v1')); s.settings = { ...(s.settings || {}), aiSpeed: 3 }; localStorage.setItem('casino.save.v1', JSON.stringify(s)); });
 await page.reload(); await page.waitForSelector('#splash.ready', { timeout: 8000 }).then(() => page.tap('#splash')).catch(() => {}); await page.waitForSelector('#splash.can-skip', { timeout: 3000 }).then(() => page.tap('#splash')).catch(() => {});
 await page.waitForSelector('.lobby');
-// slots: lobby → slots → sit → a few spins (one forced win, one forced jackpot) → leave
-await page.click('button.hotspot[data-game="slots"]'); await page.waitForSelector('.select-screen');
-await page.screenshot({ path: 'tests/shots/slots-select.png' });
-await page.click('.table-tile:not(.locked)'); await page.waitForSelector('.modal button:has-text("Sit down")');
-await page.click('.modal button:has-text("Sit down")'); await page.waitForSelector('.slots-canvas'); await page.waitForTimeout(800);
+// slots (v209, tokens): lobby shows the tokens → slots → paytable → a spin → STOP by hand → a forced jackpot pays
+// the bank → spend the rest → the out-of-tokens box → back to the lobby
+const tokens0 = await page.$eval('.lobby .bank-balance .tokens', (e) => e.textContent); console.log('lobby shows:', tokens0);
+const bank0 = await page.evaluate(() => JSON.parse(localStorage.getItem('casino.save.v1')).bank);
+await page.click('button.hotspot[data-game="slots"]'); await page.waitForSelector('.slots-canvas'); await page.waitForTimeout(800);
 await page.screenshot({ path: 'tests/shots/slots-idle.png' });
-await page.click('.slot-hit.more'); await page.click('.slot-hit.more');
 await page.click('.slot-hit.paytable'); await page.waitForSelector('.modal'); await page.screenshot({ path: 'tests/shots/slots-paytable.png' }); await page.click('.modal button:has-text("Rock on")'); await page.waitForTimeout(400);
 await page.click('.slot-hit.handle'); await page.waitForTimeout(2000); await page.screenshot({ path: 'tests/shots/slots-spinning.png' });
-await page.waitForTimeout(3800); await page.screenshot({ path: 'tests/shots/slots-result.png' });
-// STOP: press the button three times mid-spin; all reels should be in and the result shown well before the 3.9 s schedule
-await page.click('.slot-hit.handle'); await page.waitForTimeout(1300); await page.screenshot({ path: 'tests/shots/slots-stop.png' });
+await page.waitForTimeout(3800); await page.waitForSelector('.rb.in', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(3500); await page.screenshot({ path: 'tests/shots/slots-result.png' });
+// STOP: three presses mid-spin
+await page.waitForFunction(() => true); 
+const tk = () => page.evaluate(() => JSON.parse(localStorage.getItem('casino.save.v1')).tokens);
+const t1 = await tk();
+await page.click('.slot-hit.handle'); await page.waitForTimeout(1300);
 for (let i = 0; i < 3; i++) { await page.click('.slot-hit.spin'); await page.waitForTimeout(250); }
-await page.waitForTimeout(1300); await page.screenshot({ path: 'tests/shots/slots-stopped.png' });
-const early = await page.evaluate(() => JSON.parse(localStorage.getItem('casino.save.v1')).stats?.hands ?? null);
-await page.waitForTimeout(1500);
-// force a jackpot by rigging the rng-free path: monkeypatch the machine
-await page.evaluate(async () => { const mod = await import('/js/core/slots.js'); const t = document.querySelector('.slots'); window.__forceJack = true; });
-const forced = await page.evaluate(async () => {
-  // reach the live table through the app: find the SlotsTable via a DOM-attached reference is not available, so patch Machine.prototype.spin
+await page.waitForTimeout(2600); await page.screenshot({ path: 'tests/shots/slots-stopped.png' });
+await page.waitForTimeout(4000);
+const t2 = await tk(); console.log('tokens before/after a hand-stopped spin:', t1, t2);
+// force a jackpot on the next pull
+await page.evaluate(async () => {
   const mod = await import('/js/core/slots.js');
   const orig = mod.Machine.prototype.spin;
-  mod.Machine.prototype.spin = function (bet) { const stops = mod.STRIPS.map((s) => s.indexOf(0)); mod.Machine.prototype.spin = orig; return { stops, bet, ...mod.evaluateStops(stops, bet) }; };
-  return true;
+  mod.Machine.prototype.spin = function (tierId) { mod.Machine.prototype.spin = orig; return this.result(mod.STRIPS.map((s) => s.indexOf(0)), tierId); };
 });
+const before = await page.evaluate(() => JSON.parse(localStorage.getItem('casino.save.v1')).bank);
 await page.click('.slot-hit.handle'); await page.waitForTimeout(4600); await page.screenshot({ path: 'tests/shots/slots-jackpot.png' });
-await page.waitForSelector('.rb.in', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(600); await page.screenshot({ path: 'tests/shots/slots-jackpot-banner.png' });
+await page.waitForSelector('.rb.in', { timeout: 9000 }).catch(() => {}); await page.waitForTimeout(600); await page.screenshot({ path: 'tests/shots/slots-jackpot-banner.png' });
 await page.waitForTimeout(4500);
-const bal = await page.evaluate(() => JSON.parse(localStorage.getItem('casino.save.v1')).atTable);
-console.log('at table after spins:', JSON.stringify(bal));
-await page.click('.slots .leave-btn'); await page.waitForTimeout(800); const tier = await page.$('.tier-change button'); if (tier) { await page.screenshot({ path: 'tests/shots/slots-tier.png' }); await tier.click(); } await page.waitForSelector('.lobby', { timeout: 10000 });
-const bank = await page.$eval('.lobby .bank-balance .amount', (e) => e.textContent);
-console.log('slots: back in the lobby, bank', bank);
+for (let i = 0; i < 3; i++) { const b = await page.$('.tier-change button'); if (b) await b.click(); await page.waitForTimeout(300); }
+const after = await page.evaluate(() => JSON.parse(localStorage.getItem('casino.save.v1')).bank);
+console.log('jackpot paid the bank:', after - before);
+// spend what's left
+await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('casino.save.v1')); }); 
+for (let k = 0; k < 40; k++) {
+  if (await page.$('.modal:has-text("Out of tokens")')) break;
+  const tb = await page.$('.tier-change button'); if (tb) { await tb.click(); await page.waitForTimeout(300); continue; }
+  await page.click('.slot-hit.handle').catch(() => {}); await page.waitForTimeout(400);
+  for (let i = 0; i < 3; i++) { await page.click('.slot-hit.spin').catch(() => {}); await page.waitForTimeout(200); }
+  await page.waitForTimeout(2600);
+  await page.waitForFunction(() => !document.querySelector('.rb.in'), { timeout: 15000 }).catch(() => {});
+}
+await page.waitForSelector('.modal:has-text("Out of tokens")', { timeout: 15000 }); await page.screenshot({ path: 'tests/shots/slots-notokens.png' });
+console.log('out of tokens box: shown; tokens', await tk());
+await page.click('.modal button:has-text("Back to the lobby")'); await page.waitForSelector('.lobby', { timeout: 10000 });
+console.log('slots: back in the lobby,', await page.$eval('.lobby .bank-balance .tokens', (e) => e.textContent), '· bank', await page.$eval('.lobby .bank-balance .amount', (e) => e.textContent), '(started', bank0 + ')');
 console.log(errors.length ? errors : 'no page errors');
 await browser.close(); server.close();

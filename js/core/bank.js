@@ -1,5 +1,6 @@
 // The player's bank account, credit card tier, stats and settings. One save, in localStorage.
 import { START_BANK, tierFor, tierById } from '../content/tiers.js';
+import { GAME_TITLES } from '../content/titles.js';
 
 const KEY = 'casino.save.v1';
 
@@ -15,7 +16,17 @@ const defaults = () => ({
   settings: { sound: true, voices: true, autoDeal: true, aiSpeed: 1, showTips: true },
   atTable: null,      // { tableId, stack, opponents:[ids] } snapshot so a reload doesn't lose chips; with `game` + `state` it can be resumed (v167)
   tourney: null,      // a hold'em tournament in progress, saved before every hand so it can be resumed (see HoldemTable.saveTourney)
+  tokens: null,       // slot machine tokens (v209): one per tournament win and per title earned; null = not set up yet
 });
+export const STARTER_TOKENS = 3;
+// a save from before tokens (v209): 3 to start, plus one for every tournament already won and every title already
+// earned (not Jackpot Joe — the slots themselves don't make tokens)
+function backdatedTokens(stats = {}) {
+  let n = STARTER_TOKENS;
+  for (const r of Object.values(stats.tourneys || {})) n += r.wins || 0;
+  for (const g of GAME_TITLES) if (g.feat !== 'jackpots') n += Math.floor((stats.feats?.[g.feat] || 0) / g.per);
+  return n;
+}
 
 export const bank = {
   state: null,
@@ -28,6 +39,7 @@ export const bank = {
       this.state.settings = { ...defaults().settings, ...(this.state.settings || {}) };
       this.state.stats = { ...defaults().stats, ...(this.state.stats || {}) };
     } catch { this.state = defaults(); }
+    if (typeof this.state.tokens !== 'number') this.state.tokens = backdatedTokens(this.state.stats);
     // If the app closed while sitting at a table, the chips go back to the bank — unless the table saved enough to
     // pick the game back up (atTable.game), in which case the launch screen offers to continue (app.offerResume).
     if (this.state.atTable?.game && this.state.atTable.stack > 0) { this.save(); return this.state; }
@@ -45,7 +57,7 @@ export const bank = {
     for (const fn of this.listeners) fn(this.state);
   },
   onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
-  reset() { this.state = defaults(); this.save(); },
+  reset() { this.state = defaults(); this.state.tokens = STARTER_TOKENS; this.save(); },
   exportJSON() { return JSON.stringify(this.state, null, 2); },
   importJSON(text) { const s = JSON.parse(text); if (typeof s.bank !== 'number') throw new Error('not a save file'); this.state = { ...defaults(), ...s }; this.save(); },
 
@@ -82,6 +94,9 @@ export const bank = {
     this.save();
     return change;
   },
+  // slot tokens (v209)
+  addTokens(n) { this.state.tokens = Math.max(0, (this.state.tokens || 0) + n); this.save(); return this.state.tokens; },
+  useToken() { if (!(this.state.tokens > 0)) return false; this.state.tokens--; this.save(); return true; },
   // Puzzle Parlor progress per puzzle: { level, diff, board, … } (v202)
   puzzle(id) { const p = this.state.puzzles || (this.state.puzzles = {}); return p[id] || (p[id] = { level: 1, diff: 1 }); },
   reevaluateTier() {

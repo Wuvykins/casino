@@ -1,16 +1,16 @@
-// Slots: three reels, one payline, six symbols. A family machine, not a casino one. The reels alone pay back about
-// 78 cents on the dollar (tests/slots.test.mjs), but the game tilts it generous: LUCK.slotJackpot makes one spin in
-// twenty a jackpot (Nic: 'it's a game, not real life'), which lifts the payback to roughly 200%.
+// Slots (v209: TOKENS). Three reels, one payline, six symbols. No cash goes in: each spin costs one slot token, and
+// tokens come from winning hold'em tournaments and earning titles (bank.tokens). Nic: the jackpot hits one spin in
+// ten. What a spin wins is decided first (PRIZES, by chance) and the reels are then landed on a line that shows it.
+// Cash prizes scale with the credit card tier (JACKPOT_BY_TIER) so the jackpot stays worth chasing as the bank grows.
 //
 //   const m = new Machine({ rng });
-//   const r = m.spin(bet);         // -> { stops: [i,i,i], symbols: [s,s,s], payout, kind: 'miss'|'win'|'jackpot', name }
+//   const r = m.spin(tierId);   // -> { stops: [i,i,i], symbols, kind: 'jackpot'|'win'|'token'|'miss', name, cash, tokenBack }
 //
 // Symbols (index = position on the symbols art): 0 VH logo, 1 record, 2 amp, 3 seven, 4 lightning bolt, 5 guitar.
 export const SYMBOLS = ['vh', 'record', 'amp', 'seven', 'bolt', 'guitar'];
 export const SYMBOL_NAMES = { vh: 'Van Halen', record: 'Record', amp: 'Amp', seven: 'Seven', bolt: 'Bolt', guitar: 'Guitar' };
 
-// One reel strip per reel: 24 stops each; two VH logos per reel (a natural three-logo line is about one spin in 1,700 —
-// the game adds its own jackpots on top, see LUCK.slotJackpot).
+// One reel strip per reel: 24 stops each (the art and the spin animation use them; the odds come from PRIZES).
 export const STRIPS = [
   [4, 1, 4, 2, 5, 1, 4, 3, 1, 4, 0, 2, 4, 1, 5, 2, 4, 3, 1, 4, 2, 0, 4, 3],
   [4, 2, 1, 4, 3, 1, 5, 4, 2, 1, 4, 0, 2, 4, 1, 3, 4, 5, 1, 2, 4, 3, 1, 0],
@@ -18,51 +18,56 @@ export const STRIPS = [
 ];
 export const STOPS = STRIPS[0].length;
 
-// Payout as a multiple of the bet.
-export const PAYTABLE = [
-  { name: 'Three Van Halen', test: (s) => s.every((x) => x === 0), mult: 25, jackpot: true },   // 25×: with a jackpot every ~20 spins, 200× would print money
-  { name: 'Three guitars', test: (s) => s.every((x) => x === 5), mult: 50 },
-  { name: 'Three sevens', test: (s) => s.every((x) => x === 3), mult: 25 },
-  { name: 'Three amps', test: (s) => s.every((x) => x === 2), mult: 15 },
-  { name: 'Three records', test: (s) => s.every((x) => x === 1), mult: 10 },
-  { name: 'Three bolts', test: (s) => s.every((x) => x === 4), mult: 5 },
-  { name: 'Two Van Halen', test: (s) => s.filter((x) => x === 0).length === 2, mult: 3 },
-  { name: 'One Van Halen', test: (s) => s.filter((x) => x === 0).length === 1, mult: 1 },
-  { name: 'Two alike', test: (s) => new Set(s).size === 2 && !s.includes(0), mult: 0.3 },
-];
+// The jackpot (three Van Halen logos) by card tier; the smaller lines pay a share of it.
+export const JACKPOT_BY_TIER = { 1: 500, 2: 1500, 3: 4000, 4: 10000, 5: 25000 };
+export const jackpotFor = (tierId) => JACKPOT_BY_TIER[tierId] || JACKPOT_BY_TIER[1];
 
-export function evaluateStops(stops, bet) {
-  const symbols = stops.map((st, i) => STRIPS[i][st]);
-  for (const row of PAYTABLE) {
-    if (row.test(symbols)) {
-      const payout = Math.round(bet * row.mult);
-      return { symbols, payout, kind: row.jackpot ? 'jackpot' : payout > 0 ? 'win' : 'miss', name: row.name, mult: row.mult };
-    }
+// Every prize line, its chance per spin, and what it pays. `test` says which reel lines show it.
+const n0 = (s) => s.filter((x) => x === 0).length;
+const three = (k) => (s) => s.every((x) => x === k);
+export const PRIZES = [
+  { id: 'jackpot', name: 'Three Van Halen', chance: 0.10, share: 1, test: three(0), jackpot: true },
+  { id: 'guitars', name: 'Three guitars',   chance: 0.02, share: 0.2, test: three(5) },
+  { id: 'sevens',  name: 'Three sevens',    chance: 0.03, share: 0.1, test: three(3) },
+  { id: 'amps',    name: 'Three amps',      chance: 0.04, share: 0.05, test: three(2) },
+  { id: 'token',   name: 'Token back',      chance: 0.12, tokenBack: true, show: 'Three records, three bolts or two Van Halen',
+    test: (s) => three(1)(s) || three(4)(s) || n0(s) === 2 },
+];
+export const MISS_CHANCE = 1 - PRIZES.reduce((a, p) => a + p.chance, 0);   // 0.69
+
+// what a reel line shows
+export function classify(symbols) {
+  for (const p of PRIZES) if (p.test(symbols)) return p;
+  return null;
+}
+export const cashFor = (prize, tierId) => (prize && prize.share ? Math.round(jackpotFor(tierId) * prize.share) : 0);
+
+// every stop combination, grouped by what it shows (built once)
+let GROUPS = null;
+function groups() {
+  if (GROUPS) return GROUPS;
+  GROUPS = { miss: [] }; for (const p of PRIZES) GROUPS[p.id] = [];
+  for (let a = 0; a < STOPS; a++) for (let b = 0; b < STOPS; b++) for (let c = 0; c < STOPS; c++) {
+    const stops = [a, b, c], p = classify(stops.map((st, i) => STRIPS[i][st]));
+    GROUPS[p ? p.id : 'miss'].push(stops);
   }
-  return { symbols, payout: 0, kind: 'miss', name: null, mult: 0 };
+  return GROUPS;
 }
 
 export class Machine {
   constructor({ rng }) { this.rng = rng; }
-  spin(bet) {
-    const stops = STRIPS.map((strip) => this.rng.int(strip.length));
-    return { stops, bet, ...evaluateStops(stops, bet) };
+  // one token's spin: pick the prize, then a reel line that shows it
+  spin(tierId) {
+    let u = this.rng.next(), prize = null;
+    for (const p of PRIZES) { if (u < p.chance) { prize = p; break; } u -= p.chance; }
+    const pool = groups()[prize ? prize.id : 'miss'];
+    const stops = pool[this.rng.int(pool.length)].slice();
+    return this.result(stops, tierId);
   }
-  // for the luck system: a spin that is guaranteed to pay something modest (never the jackpot)
-  spinSmallWin(bet, tries = 200) {
-    for (let t = 0; t < tries; t++) {
-      const r = this.spin(bet);
-      if (r.kind === 'win' && r.mult <= 10) return r;
-    }
-    return this.spin(bet);
+  result(stops, tierId) {
+    const symbols = stops.map((st, i) => STRIPS[i][st]);
+    const prize = classify(symbols);
+    const cash = cashFor(prize, tierId);
+    return { stops, symbols, name: prize?.name || null, cash, tokenBack: !!prize?.tokenBack, kind: !prize ? 'miss' : prize.jackpot ? 'jackpot' : prize.tokenBack ? 'token' : 'win' };
   }
-}
-
-// Long-run return to player, by brute force over every stop combination.
-export function rtp() {
-  let total = 0, n = 0, hits = 0;
-  for (let a = 0; a < STOPS; a++) for (let b = 0; b < STOPS; b++) for (let c = 0; c < STOPS; c++) {
-    const r = evaluateStops([a, b, c], 100); total += r.payout; n++; if (r.payout > 0) hits++;
-  }
-  return { rtp: total / (n * 100), hitRate: hits / n, combos: n };
 }

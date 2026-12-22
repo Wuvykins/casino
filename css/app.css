@@ -117,6 +117,9 @@ body.portrait #rotate { display: grid; }
 .lobby.art .bankcard .ccard.sm { width: clamp(110px, 26vh, 200px); }
 .lobby.art .bank-balance .label { font-size: clamp(12px, 3vh, 16px); }
 .lobby.art .bank-balance .amount { font-size: clamp(24px, 7vh, 40px); }
+.bank-balance .tokens { font-size: clamp(11px, 2.8vh, 14px); color: #f6dc8a; font-weight: 700; white-space: nowrap; }
+.token-ways { margin: 6px 0 0 18px; line-height: 1.5; }
+.title-banner .tb-sub { font-size: 14px; opacity: .8; }
 .lobby.art .lobby-footer { position: absolute; z-index: 2; bottom: calc(8px + var(--safe-b)); right: calc(10px + var(--safe-r)); }
 .lobby.art .lobby-footer .btn { background: rgba(0,0,0,.55); backdrop-filter: blur(4px); }
 /* Settings button (lobby) and the Casino Radio bar — Nic's mockup: near-black green, bevelled gold frame, gold icons */

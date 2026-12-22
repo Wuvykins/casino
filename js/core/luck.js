@@ -20,8 +20,8 @@ export const LUCK = {
   bjDeal: 0.06,         // per round: your first two cards make 20 or 21
   bjHit: 0.15,          // per hit on 12-16: the next card makes 17-21
   bjDealerBust: 0.15,   // per dealer play while you're standing on 12-16: the dealer goes over
-  slotSave: 0.06,       // per losing spin: quietly becomes a small win instead (never the jackpot)
-  slotJackpot: 0.05,    // one spin in twenty is a jackpot (on top of the natural 1-in-1,700); 25× the bet. Nic wanted it enjoyable, not realistic
+  slotSave: 0.06,       // (unused since v209: the token slots decide every spin from core/slots.js PRIZES)
+  slotJackpot: 0.05,    // (unused since v209: the token slots' jackpot is one spin in ten, core/slots.js)
 };
 
 // ---------- hold'em ----------

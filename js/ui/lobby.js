@@ -21,7 +21,7 @@ const lifetimeNet = (s) => s.bank + (s.atTable?.stack || 0) - START_BANK * (1 + 
 const GAMES = [
   { id: 'holdem', name: "Texas Hold'em", sub: 'Limit & No-Limit', open: true, icon: '♠' },
   { id: 'blackjack', name: 'Blackjack', sub: '6 decks · 3 to 2', open: true, icon: '21' },
-  { id: 'slots', name: 'Slots', sub: 'Van Halen · Hot for Jackpot', open: true, icon: '7' },
+  { id: 'slots', name: 'Slots', sub: 'Van Halen · Hot for Jackpot · plays on tokens', open: true, icon: '7' },
   { id: 'farkle', name: 'Farkle', sub: 'First to 10,000', open: true, icon: '⚄' },
   { id: 'cribbage', name: 'Cribbage', sub: 'First to 121', open: true, icon: '15' },
   { id: 'puzzles', name: 'Puzzle Parlor', sub: 'Free puzzles that pay a little', open: true, icon: '🧩', free: true },
@@ -42,7 +42,7 @@ export function renderLobby(root, { onEnter }) {
     h('div', { class: 'lobby-title' }, h('h1', {}, 'The Casino'), h('div', { class: 'welcome' }, `Welcome back, ${s.playerName || 'friend'}.`)),
     h('button', { class: 'bankcard', onClick: () => { audio.play('tap'); showBank(root, { onEnter }); } },
       creditCardEl(tier, s.playerName, { size: 'sm' }),
-      h('div', { class: 'bank-balance' }, h('div', { class: 'label' }, 'Bank'), h('div', { class: 'amount' }, fmt$(s.bank))),
+      h('div', { class: 'bank-balance' }, h('div', { class: 'label' }, 'Bank'), h('div', { class: 'amount' }, fmt$(s.bank)), h('div', { class: 'tokens' }, `🎰 ${s.tokens || 0} slot token${s.tokens === 1 ? '' : 's'}`)),
     ),
   );
 

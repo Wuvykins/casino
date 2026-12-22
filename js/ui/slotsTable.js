@@ -1,25 +1,26 @@
-// The Van Halen slot machine. Nic's painted cabinet (assets/img/slots/background.jpg) is drawn on a canvas at its
+// The Van Halen slot machine (v209: plays on TOKENS — one per spin, won from tournaments and titles; prizes go
+// straight to the bank; the jackpot is one spin in ten and grows with the card tier). Nic's painted cabinet (assets/img/slots/background.jpg) is drawn on a canvas at its
 // own 1774x887 size and stretched to the screen like the other scenes; the reels, handle, lights and LED readouts
 // are drawn over it every frame (after his RockSlotAnimator). Real buttons sit invisibly over the painted ones.
 //
 // A spin: the handle pulls (0.45–0.94 s), the reels spin up from 0.85 s to a steady 12 rows/s and keep rolling.
-// The button is STOP: each press brakes the next rolling reel right where it is (it travels 2–3 more rows and
-// lands on a whole row), so where it stops is the player's timing — a quick eye can chase the jackpot. A reel left
-// alone brakes on its own around 2.8 / 3.6 / 4.4 s onto the machine's own pick (which carries the luck system).
+// The button is STOP: each press brakes the next rolling reel at the next pass of the line the machine picked (v209:
+// the prize is decided when the handle is pulled, so a hand stop can't miss or steal it). A reel left alone brakes
+// on its own around 2.8 / 3.6 / 4.4 s.
 // The result comes 0.2 s after the last reel lands; the payout counts up over 1.15 s.
 // Sounds: the Hot for Teacher drum roll and a reel whir run under the spin and are cut when the last reel lands; a
 // win (payout of at least the bet) gets the "I'm hot for teacher" chorus, a few dollars back gets a coin chime,
 // nothing at all is silent, the jackpot gets Jump. Any clip still playing is cut when the next spin starts.
 import { h, clear, modal, toast } from './dom.js';
 import { creditCardEl, askLeave, resultBanner } from './components.js';
-import { Machine, PAYTABLE, STOPS, STRIPS, evaluateStops } from '../core/slots.js';
-import { LUCK } from '../core/luck.js';
+import { Machine, PRIZES, STOPS, STRIPS, jackpotFor, cashFor } from '../core/slots.js';
 import { makeRng } from '../core/rng.js';
 import { bank, fmt$ } from '../core/bank.js';
 import { assets } from '../core/assets.js';
 import { audio, music } from '../core/audio.js';
 import { showRadio } from './lobby.js';
 import { earnFeat } from './titleBanner.js';
+import { tierBadge } from './components.js';
 
 const W = 1774, H = 887;
 // where each symbol is on the symbols picture: [sx, sy, sw, sh]  (index = SYMBOLS order)
@@ -31,19 +32,15 @@ const AUTO_STOP = [2.8, 3.6, 4.4];
 const STOP_GRACE = 1.6, STOP_GRACE_STEP = 0.8;
 
 export class SlotsTable {
-  constructor(root, table, buyIn, { onLeave }) {
-    this.root = root; this.table = table; this.onLeave = onLeave;
+  constructor(root, { onLeave }) {
+    this.root = root; this.onLeave = onLeave;
     this.rng = makeRng();
     this.machine = new Machine({ rng: this.rng });
-    this.stack = buyIn;
-    this.bet = Math.min(table.bets.find((b) => b >= 5) || table.bets[0], this.stack);
     this.stopped = false; this.leaving = false; this.spinning = false;
     this.pos = [3, 7, 11];            // where each reel is resting (strip index at the payline)
     this.spin = null;                  // current spin: { t0, stops, from, dist, result }
     this.shownWin = 0; this.lastWin = 0; this.title = 'PULL TO ROCK';
-    this.spins = 0; this.won = 0;
-    bank.buyIn(buyIn, table.id);
-    bank.setAtTable({ tableId: table.id, stack: buyIn, opponents: [] });
+    this.spins = 0;
     this.build();
   }
 
@@ -56,12 +53,10 @@ export class SlotsTable {
     this.hits = {
       paytable: hit('paytable', [13, 84.5, 20.3, 96.5], () => { audio.play('tap'); this.showPaytable(); }, 'Paytable'),
       sound: hit('sound', [21, 84.5, 28, 96.5], () => { audio.play('tap'); showRadio(this.root, {}, { atTable: true }); }, 'Casino Radio'),
-      less: hit('less', [57.3, 87, 61.3, 95], () => this.changeBet(-1), 'Lower bet'),
-      more: hit('more', [68.8, 87, 72.8, 95], () => this.changeBet(1), 'Raise bet'),
       spin: hit('spin', [76.5, 80.5, 89.5, 98.5], () => this.stopNext(), 'Stop'),
       handle: hit('handle', [85.5, 36, 94, 79], () => this.pull(), 'Pull the handle'),
     };
-    this.leaveBtn = h('button', { class: 'btn ghost small leave-btn', onClick: () => this.requestLeave() }, '‹ Leave table');
+    this.leaveBtn = h('button', { class: 'btn ghost small leave-btn', onClick: () => this.requestLeave() }, '‹ Lobby');
     this.el.append(this.canvas, ...Object.values(this.hits), this.leaveBtn);
     this.root.append(this.el);
   }
@@ -75,25 +70,15 @@ export class SlotsTable {
   }
 
   // ---------- controls ----------
-  changeBet(dir) {
-    if (this.spinning) return;
-    const bets = this.table.bets.filter((b) => b <= Math.max(this.stack, this.table.minBet));
-    let i = bets.indexOf(this.bet); if (i < 0) i = 0;
-    i = Math.max(0, Math.min(bets.length - 1, i + dir));
-    if (bets[i] !== this.bet) { this.bet = bets[i]; audio.play('chip'); }
-  }
+  get tokens() { return bank.state.tokens || 0; }
 
   pull() {
     if (this.spinning || this.stopped) return;
-    if (this.stack < this.bet) { if (this.stack >= this.table.minBet) { this.bet = Math.max(...this.table.bets.filter((b) => b <= this.stack)); } else { this.bustModal(); return; } }
+    if (!bank.useToken()) { this.noTokensModal(); return; }
     this.spinning = true;
-    this.stack -= this.bet;
-    // the machine's own pick: where each reel lands if the player never touches STOP (with the odd bit of luck)
-    let auto = this.machine.spin(this.bet);
-    if (auto.kind === 'miss' && this.rng.chance(LUCK.slotSave)) auto = this.machine.spinSmallWin(this.bet);
-    // the house is generous: one spin in twenty is a jackpot whatever the reels rolled (a hand stop lands on it too)
-    let rigged = false;
-    if (auto.kind !== 'jackpot' && this.rng.chance(LUCK.slotJackpot)) { const stops = STRIPS.map((st) => st.indexOf(0)); auto = { stops, bet: this.bet, ...evaluateStops(stops, this.bet) }; rigged = true; }
+    // what this token wins is decided now; the reels land on a line that shows it (a hand STOP lands on it too)
+    const auto = this.machine.spin(bank.tier.id);
+    const rigged = true;
     const from = this.pos.slice();
     const reels = from.map((f, i) => {
       const r = { from: f, startAt: REEL_START + i * REEL_STAGGER, target: auto.stops[i], brake: null, stop: null, manual: false };
@@ -102,7 +87,7 @@ export class SlotsTable {
     });
     this.spin = { t0: performance.now() / 1000, reels, result: null, settled: false, landed: false, settling: false, rigged };
     this.spin.endAt = Math.max(...reels.map((r) => r.end)); this.spin.resultAt = this.spin.endAt + RESULT_GAP;
-    this.shownWin = 0; this.title = 'GOOD LUCK';
+    this.shownWin = 0; this.title = 'GOOD LUCK'; this.pending = auto;
     // sounds: the drum roll plus the reel whir, both cut when the last reel lands (see draw())
     this.stopClips();
     this.spinClip = audio.play('slotspin', { volume: 0.75 });
@@ -150,7 +135,7 @@ export class SlotsTable {
     if (i < 0) return;                                                 // nothing rolling yet
     audio.play('slotstop', { volume: 0.9 });
     s.reels[i].manual = true;
-    if (s.rigged) { this.planAuto(s.reels[i], t); }                    // a gifted jackpot: the hand stop brakes at the next pass of the logo, so it still lands
+    if (s.rigged) { this.planAuto(s.reels[i], t); }                    // the hand stop brakes at the next pass of the picked symbol, so the prize still lands
     else this.brake(i, t, BRAKE_ROWS);
     // the player is stopping them by hand: give the reels still rolling more time before they stop on their own
     let n = 0;
@@ -161,34 +146,35 @@ export class SlotsTable {
   async settle() {
     if (this.stopped || !this.spin) return;
     const stops = this.spin.reels.map((x) => x.stop);
-    const r = { stops, bet: this.bet, ...evaluateStops(stops, this.bet) };
+    const r = this.machine.result(stops, bank.tier.id);
     this.spin.result = r;
     this.pos = stops.slice();
     this.spin.settled = true;
-    this.stack += r.payout; this.lastWin = r.payout;
-    this.spins++; if (r.payout > 0) this.won++;
-    bank.recordHand({ won: r.payout > this.bet, showdown: false, pot: r.payout, net: r.payout - this.bet, handName: r.kind === 'jackpot' ? 'Jackpot' : null, handScore: r.kind === 'jackpot' ? 2 : 0 });
+    this.lastWin = r.cash; this.spins++;
+    // the prize goes straight to the bank (or the token back into the tray)
+    let change = null;
+    if (r.cash) change = bank.award(r.cash, r.kind === 'jackpot' ? 'Slots jackpot' : 'Slots · ' + r.name);
+    if (r.tokenBack) bank.addTokens(1);
     if (r.kind === 'jackpot') earnFeat('jackpots');   // Jackpot Joe (v197)
-    bank.setAtTable({ tableId: this.table.id, stack: this.stack, opponents: [] });
     stopClip(this.spinClip); stopClip(this.cueClip);
     if (r.kind === 'jackpot') {
       music.duck(true);
       this.jackClip = audio.play('slotjackpot', { volume: 0.9 });
       await wait(6900);                                          // the synth intro runs ~7 s; the banner lands with "Ah, might as well jump"
-      await resultBanner(this.el, { type: 'win', amount: r.payout, caption: '★   JACKPOT   ★', title: 'Might as well jump!', hold: 3600 });
-    } else if (r.payout >= r.bet) {
+      await resultBanner(this.el, { type: 'win', amount: r.cash, caption: '★   JACKPOT   ★', title: 'Might as well jump!', hold: 3600 });
+    } else if (r.cash) {
       this.winClip = audio.play('slotteacher', { volume: 0.85 });     // "got it bad… I'm hot for teacher"
-      if (r.payout >= r.bet * 10) { await wait(1300); await resultBanner(this.el, { type: 'win', amount: r.payout - r.bet, caption: r.name.toUpperCase(), title: 'Big win' }); }
-      else await wait(1400);
+      await wait(1300); await resultBanner(this.el, { type: 'win', amount: r.cash, caption: r.name.toUpperCase(), title: 'Winner' });
     } else {
-      if (r.payout > 0) audio.play('slotsmall', { volume: 0.8 });   // a few dollars back: the coin chime; nothing at all: silence (Nic's call)
+      if (r.tokenBack) audio.play('slotsmall', { volume: 0.8 });     // the token back: the coin chime; nothing at all: silence (Nic's call)
       await wait(1400);
     }
+    if (change) await this.tierModal(change);
     this.spinning = false;
     this.spin = null;
     this.title = 'PULL TO ROCK';
     if (this.leaving) return this.leave();
-    if (this.stack < this.table.minBet) this.bustModal();
+    if (!this.tokens) this.noTokensModal();
   }
 
   stopClips() { for (const k of ['spinClip', 'cueClip', 'winClip', 'jackClip']) { stopClip(this[k]); this[k] = null; } }
@@ -242,16 +228,19 @@ export class SlotsTable {
     // readouts
     const RESULT_AT = s ? s.resultAt : 0;
     const settled = s && t >= RESULT_AT, r = s?.result;
-    const won = settled && r.payout >= r.bet, jack = settled && r.kind === 'jackpot';
-    if (settled) this.shownWin = Math.round(r.payout * smooth((t - RESULT_AT) / 1.15));
-    const shownCash = settled ? this.stack - r.payout + this.shownWin : this.stack;
+    const won = settled && r.cash > 0, jack = settled && r.kind === 'jackpot';
+    if (settled) this.shownWin = Math.round(r.cash * smooth((t - RESULT_AT) / 1.15));
     const led = (text, x, y, size) => { c.font = 'bold ' + size + 'px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffcf4a'; c.shadowColor = '#e98b00'; c.shadowBlur = 9; c.fillText(text, x, y); c.shadowBlur = 0; };
-    const title = !s ? (this.lastWin > 0 ? `LAST WIN  $${this.lastWin.toLocaleString('en-US')}` : 'PULL TO ROCK') : !settled ? 'GOOD LUCK' : r.kind === 'miss' ? 'READY FOR THE NEXT SPIN' : jack ? 'JACKPOT  $' + this.shownWin.toLocaleString('en-US') : (r.name.toUpperCase() + '  $' + this.shownWin.toLocaleString('en-US'));
+    const jackTxt = '$' + jackpotFor(bank.tier.id).toLocaleString('en-US');
+    const title = !s ? (this.tokens ? `JACKPOT ${jackTxt} · PULL TO ROCK` : 'NO TOKENS LEFT') : !settled ? 'GOOD LUCK' : r.kind === 'miss' ? 'READY FOR THE NEXT SPIN' : r.kind === 'token' ? 'TOKEN BACK' : jack ? 'JACKPOT  $' + this.shownWin.toLocaleString('en-US') : (r.name.toUpperCase() + '  $' + this.shownWin.toLocaleString('en-US'));
     led(title, 889, 696, title.length > 22 ? 26 : 36);
-    led('$' + shownCash.toLocaleString('en-US'), 651, 813, 38);
+    // the left readout is the token tray; the middle one the last win; the bet window says what a spin costs
+    const tk = this.tokens;
+    led(tk + (tk === 1 ? ' TOKEN' : ' TOKENS'), 651, 813, String(tk).length > 2 ? 30 : 34);
     led('$' + (s ? this.shownWin : this.lastWin).toLocaleString('en-US'), 887, 813, 38);
     c.fillStyle = '#0d0905'; c.beginPath(); c.roundRect(1098, 782, 116, 48, 8); c.fill();   // the painted "$5" lives here
-    led('$' + this.bet, 1156, 806, 34);
+    c.beginPath(); c.roundRect(1012, 772, 80, 70, 10); c.roundRect(1216, 772, 80, 70, 10); c.fill();   // and the painted − / +: a token spin has no bet to change
+    led('1 TOKEN', 1156, 806, 22);
     // lights
     const tt = nowSec;
     const cycle = won ? (.5 + .5 * Math.sin((t - RESULT_AT) * Math.PI * 2 / 1.1)) : (.15 + .1 * Math.sin(tt * 2));
@@ -273,36 +262,55 @@ export class SlotsTable {
     c.restore();
   }
 
-  // ---------- paytable / bust / leave ----------
+  // ---------- paytable / tokens / leave ----------
   showPaytable() {
+    const tier = bank.tier;
     modal({
       title: 'Hot for Jackpot · paytable', dismissable: true,
       body: (el) => {
-        el.append(h('p', { class: 'muted small' }, 'One payline, three reels. Pays are multiples of your bet.'));
-        el.append(h('div', { class: 'paytable' }, PAYTABLE.map((row) => h('div', { class: 'pt-row' + (row.jackpot ? ' jack' : '') }, h('span', {}, row.name + (row.jackpot ? ' — JACKPOT' : '')), h('b', {}, (row.mult >= 1 ? row.mult + '×' : Math.round(row.mult * 100) + '% back'))))));
-        el.append(h('p', { class: 'muted small' }, `At ${fmt$(this.bet)} a spin the jackpot pays ${fmt$(this.bet * 25)}.`));
+        el.append(h('p', { class: 'muted small' }, 'Each pull costs 1 token. Cash goes straight to your bank, and it grows with your card.'));
+        el.append(h('div', { class: 'paytable' }, PRIZES.map((p) => h('div', { class: 'pt-row' + (p.jackpot ? ' jack' : '') },
+          h('span', {}, (p.show || p.name) + (p.jackpot ? ' — JACKPOT' : '')), h('b', {}, p.tokenBack ? '1 token back' : fmt$(cashFor(p, tier.id)))))));
+        el.append(h('p', { class: 'muted small' }, 'The jackpot comes up about one pull in ten. Win tokens by winning a hold\'em tournament or earning a title.'),
+          h('p', { class: 'muted small' }, 'Prizes at your card: ', tierBadge(tier)));
       },
       buttons: [{ label: 'Rock on', kind: 'primary' }],
     });
   }
 
-  bustModal() {
-    const t = this.table;
-    const amount = Math.min(Math.max(t.minBuy, Math.round(t.maxBuy / 4)), bank.state.bank);
-    const canRebuy = bank.state.bank >= t.minBuy;
+  noTokensModal() {
     return modal({
-      title: "You're out of credits", dismissable: false,
-      body: (el) => el.append(h('p', {}, canRebuy ? `Put another ${fmt$(amount)} in the machine? (Bank: ${fmt$(bank.state.bank)})` : 'The machine took the last of it. Time to see Ken.')),
-      buttons: [{ label: 'Back to the lobby', kind: 'ghost', value: 'leave' }, canRebuy ? { label: 'Buy more credits', kind: 'primary', value: 'rebuy' } : null].filter(Boolean),
-    }).then((c) => { if (c === 'rebuy') { bank.buyIn(amount, t.id); this.stack += amount; audio.play('chips'); } else this.leave(); });
+      title: 'Out of tokens', dismissable: true,
+      body: (el) => el.append(h('p', {}, 'Each pull takes a token. Earn more by:'),
+        h('ul', { class: 'token-ways' }, h('li', {}, 'Winning a hold\'em tournament — 1 token'), h('li', {}, 'Earning a title in any game (blackjacks, skunks, big Farkle turns, big pots…) — 1 token each'))),
+      buttons: [{ label: 'Back to the lobby', kind: 'ghost', value: 'leave' }, { label: 'Stay', kind: 'primary', value: 'stay' }],
+    }).then((c) => { if (c === 'leave') this.leave(); });
+  }
+
+  async tierModal(change) {
+    audio.play(change.up ? 'tierup' : 'tierdown');
+    await modal({
+      className: 'tier-change ' + (change.up ? 'up' : 'down'), dismissable: true,
+      body: (el) => { el.append(creditCardEl(change.to, bank.state.playerName, { size: 'md' }), h('h2', {}, change.up ? 'Card upgraded!' : 'Card downgraded'), h('p', {}, change.up ? `Your bank hit ${fmt$(change.to.min)}. Welcome to ${change.to.name} — and a bigger jackpot.` : `You're back to ${change.to.name}.`)); },
+      buttons: [{ label: change.up ? 'Nice' : 'Fine', kind: 'primary' }],
+    });
   }
 
   async requestLeave() {
     audio.play('tap');
     if (!this.spinning) return this.leave();
-    const choice = await askLeave({ text: 'The reels are still spinning.', afterLabel: 'After this spin', nowLabel: 'Leave now', nowNote: 'Leaving now forfeits this spin.' });
-    if (choice === 'now') { this.spin = null; this.spinning = false; this.leave(); return; }
+    const choice = await askLeave({ text: 'The reels are still spinning.', afterLabel: 'After this spin', nowLabel: 'Leave now', nowNote: 'Leaving now still pays whatever this spin wins.' });
+    if (choice === 'now') { this.payPending(); this.spin = null; this.spinning = false; this.leave(); return; }
     this.leaving = choice === 'after';
+  }
+
+  // leaving mid-spin: the token is spent and the prize was already decided, so pay it rather than lose it
+  payPending() {
+    const r = this.spin && !this.spin.settled ? this.pending : null;
+    if (!r) return;
+    if (r.cash) bank.award(r.cash, r.kind === 'jackpot' ? 'Slots jackpot' : 'Slots · ' + r.name);
+    if (r.tokenBack) bank.addTokens(1);
+    if (r.kind === 'jackpot') earnFeat('jackpots');
   }
 
   async leave() {
@@ -310,15 +318,6 @@ export class SlotsTable {
     this.stopped = true;
     cancelAnimationFrame(this.raf);
     this.stopClips();
-    const change = bank.cashOut(this.stack, this.table.id);
-    if (change) {
-      audio.play(change.up ? 'tierup' : 'tierdown');
-      await modal({
-        className: 'tier-change ' + (change.up ? 'up' : 'down'), dismissable: true,
-        body: (el) => { el.append(creditCardEl(change.to, bank.state.playerName, { size: 'md' }), h('h2', {}, change.up ? 'Card upgraded!' : 'Card downgraded'), h('p', {}, change.up ? `Your bank hit ${fmt$(change.to.min)}. Welcome to ${change.to.name}.` : `Your bank fell below ${fmt$(change.from.min)}. You're back to ${change.to.name}.`)); },
-        buttons: [{ label: change.up ? 'Nice' : 'Fine', kind: 'primary' }],
-      });
-    }
     this.onLeave();
   }
 }
