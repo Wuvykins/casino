@@ -1,5 +1,5 @@
 // The Puzzle Parlor (v202): a quiet room off the lobby with three puzzles. Free to play; each solve pays a little
-// (the card games stay the real money). Vault Break is open; Chip Stack and Ring Toss come next.
+// (the card games stay the real money). Vault Break (v202) and Chip Stack (v203) are open; Ring Toss comes next.
 import { h, clear } from './dom.js';
 import { bank, fmt$ } from '../core/bank.js';
 import { audio } from '../core/audio.js';
@@ -7,7 +7,7 @@ import { tierBadge } from './components.js';
 
 export const PUZZLES = [
   { id: 'vault', name: 'Vault Break', open: true, blurb: 'Slide the bars out of the vault. Mind the ice and the crates.', pays: 'Pays $10–$45 a vault' },
-  { id: 'chips', name: 'Chip Stack', open: false, blurb: 'Fit the shapes on the board and clear rows and columns.', pays: 'Coming soon' },
+  { id: 'chips', name: 'Chip Stack', open: true, blurb: 'Drag the shapes onto the board. Fill rows and columns to clear them.', pays: 'Pays $10–$45 a round', unit: 'Round' },
   { id: 'rings', name: 'Ring Toss', open: false, blurb: 'Turn the rings until they unhook and pop off.', pays: 'Coming soon' },
 ];
 
@@ -39,7 +39,7 @@ export function renderPuzzleParlor(root, { onBack, onPlay }) {
       miniArt(pz.id),
       h('div', { class: 'pp-name' }, pz.name),
       h('div', { class: 'pp-blurb' }, pz.blurb),
-      h('div', { class: 'pp-foot' }, pz.open ? h('span', { class: 'pp-level' }, prog.board ? `Level ${prog.level} · in progress` : `Level ${prog.level}`) : null, h('span', { class: 'pp-pays' }, pz.pays)),
+      h('div', { class: 'pp-foot' }, pz.open ? h('span', { class: 'pp-level' }, `${pz.unit || 'Level'} ${prog.level}` + (prog.board || prog.game ? ' · in progress' : '')) : null, h('span', { class: 'pp-pays' }, pz.pays)),
     );
   }));
   screen.append(tiles);

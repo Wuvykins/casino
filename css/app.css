@@ -1202,3 +1202,48 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 .vault-art i.red { background: linear-gradient(180deg, #e0574a, #b3271d); } .vault-art i.blue { background: linear-gradient(180deg, #4b8de8, #1f57b0); }
 .vault-art i.gold { background: linear-gradient(180deg, #f1d27a, #b8902e); } .vault-art i.green { background: linear-gradient(180deg, #3fbf6a, #1f7f41); }
 .vault-art i.purple { background: linear-gradient(180deg, #9a62e0, #5d2fa8); }
+
+/* ================= Chip Stack (v203) ================= */
+.cs-wrap { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; }
+.cs-frame { position: relative; padding: 8px; border-radius: 14px; background: #0c2a19; box-shadow: 0 0 0 4px #6b4a22, 0 0 0 7px var(--gold), 0 10px 30px rgba(0,0,0,.6); }
+.cs-board { position: relative; display: grid; grid-template-columns: repeat(8, var(--cell)); grid-template-rows: repeat(8, var(--cell)); }
+.cs-cell { position: relative; border-radius: 6px; }
+.cs-board .cs-cell { box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); background: rgba(0,0,0,.18); }
+/* a filled square: a square casino chip — colour, bevel, and the inlaid ring */
+.cs-cell.on { background: var(--c1); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.28), 0 1px 2px rgba(0,0,0,.4); border: 1.5px solid var(--c2); }
+.cs-cell.on::after { content: ''; position: absolute; inset: 22%; border-radius: 50%; border: 2px dashed rgba(255,255,255,.55); }
+.cs-cell.red { --c1: linear-gradient(180deg, #e0574a, #b3271d); --c2: #ffb0a6; }
+.cs-cell.blue { --c1: linear-gradient(180deg, #4b8de8, #1f57b0); --c2: #a9cbff; }
+.cs-cell.green { --c1: linear-gradient(180deg, #3fbf6a, #1f7f41); --c2: #a8f0bf; }
+.cs-cell.purple { --c1: linear-gradient(180deg, #9a62e0, #5d2fa8); --c2: #d6bcff; }
+.cs-cell.orange { --c1: linear-gradient(180deg, #f2a24a, #c46c14); --c2: #ffd7a8; }
+.cs-cell.teal { --c1: linear-gradient(180deg, #3cc7c0, #17847e); --c2: #aef3ee; }
+.cs-cell.gold { --c1: linear-gradient(180deg, #f1d27a, #b8902e); --c2: #fff0bf; }
+.cs-cell.pink { --c1: linear-gradient(180deg, #ee6fa8, #b2306b); --c2: #ffc0dc; }
+.cs-cell.stone { --c1: linear-gradient(180deg, #9a958a, #6e6a61); --c2: #cfcabd; }
+.cs-cell.stone::after { border-style: solid; border-color: rgba(255,255,255,.25); }
+/* where a dragged shape would land, and the lines it would clear */
+.cs-board .cs-cell.ghost { background: rgba(255,255,255,.28); box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); }
+.cs-board .cs-cell.willclear { filter: brightness(1.35); box-shadow: inset 0 0 0 2px #fff3c4, 0 0 8px rgba(255,236,150,.7); }
+@keyframes csClear { 0% { transform: scale(1); filter: brightness(1.6); } 100% { transform: scale(.2); opacity: 0; } }
+.cs-cell.clearing { animation: csClear .42s ease-in forwards; }
+.cs-pop { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 30px; color: #fff3c4; text-shadow: 0 2px 0 #7a5a12, 0 0 14px rgba(255,214,90,.9); white-space: nowrap; transition: transform .25s, opacity .25s; }
+.cs-pop.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.cs-pop.big { font-size: 40px; }
+/* the tray: three shapes down the right side */
+.cs-tray { width: clamp(110px, 17vw, 190px); display: flex; flex-direction: column; justify-content: space-around; align-items: center; gap: 6px; border-radius: 14px; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(230,195,106,.25); }
+.cs-slot { flex: 1; width: 100%; display: grid; place-items: center; min-height: 0; }
+.cs-shape { position: relative; }
+.cs-shape .cs-cell { position: absolute; border-radius: 5px; }
+.cs-traypiece { cursor: grab; touch-action: none; transition: opacity .15s; }
+.cs-traypiece.lifted { opacity: .25; }
+.cs-traypiece.nofit { opacity: .45; filter: grayscale(.7); }
+.cs-float { position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+.cs-progress { padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid rgba(230,195,106,.35); }
+.cs-score { font-size: clamp(13px, 3.2vh, 16px); color: var(--muted); margin-bottom: 6px; }
+.cs-score b { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(20px, 5.4vh, 28px); color: var(--gold); }
+.cs-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+.cs-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #c9a84c, #f6dc8a); transition: width .4s; }
+.cs-screen .pz-side { gap: 8px; }
+@keyframes csNudge { 0%,100% { box-shadow: 0 0 0 0 rgba(246,220,138,0); } 50% { box-shadow: 0 0 0 6px rgba(246,220,138,.6); } }
+.pz-hint.nudge { animation: csNudge 1s ease-in-out infinite; border-color: var(--gold); color: var(--gold); }

@@ -17,6 +17,7 @@ import { renderSlotsSelect } from './ui/slotsSelect.js';
 import { SlotsTable } from './ui/slotsTable.js';
 import { renderPuzzleParlor } from './ui/puzzleParlor.js';
 import { VaultBreak } from './ui/vaultBreak.js';
+import { ChipStack } from './ui/chipStack.js';
 
 const root = $('#app');
 let current = null;
@@ -35,6 +36,7 @@ function goPuzzleParlor() {
     onBack: goLobby,
     onPlay: (id) => {
       if (id === 'vault') { current = new VaultBreak(root, { onLeave: goPuzzleParlor }); current.start(); }
+      if (id === 'chips') { current = new ChipStack(root, { onLeave: goPuzzleParlor }); current.start(); }
     },
   });
 }
