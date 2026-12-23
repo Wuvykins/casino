@@ -1199,7 +1199,9 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
   box-shadow: 0 0 0 1px #3a2208, inset 0 1px 0 rgba(255,230,170,.25), inset 0 0 0 4px rgba(0,0,0,.25), 0 14px 26px rgba(0,0,0,.6), 0 0 34px -8px var(--acc);
   animation: ppCabIn .5s cubic-bezier(.2,.9,.3,1.2) backwards; transition: transform .18s ease, box-shadow .18s ease; }
 @keyframes ppCabIn { from { opacity: 0; transform: translateY(18px) scale(.96); } }
-.pp-tile:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 0 0 1px #3a2208, inset 0 1px 0 rgba(255,230,170,.3), inset 0 0 0 4px rgba(0,0,0,.25), 0 18px 30px rgba(0,0,0,.65), 0 0 46px -4px var(--acc); }
+/* hover lift only where there's a real mouse: on a phone or iPad the tap that opened the room left a stuck 'hover'
+   on the middle cabinet, so only Chip Stack lifted and shone (v216) */
+@media (hover: hover) and (pointer: fine) { .pp-tile:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 0 0 1px #3a2208, inset 0 1px 0 rgba(255,230,170,.3), inset 0 0 0 4px rgba(0,0,0,.25), 0 18px 30px rgba(0,0,0,.65), 0 0 46px -4px var(--acc); } }
 .pp-tile:active:not(:disabled) { transform: translateY(1px) scale(.985); }
 .pp-tile.soon { opacity: .45; filter: grayscale(.6); }
 /* lit name sign on top of each cabinet, in the cabinet's own colour */
@@ -1221,8 +1223,12 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 .pp-drops { animation: ppDrops 1.4s linear infinite; }
 @keyframes ppDrops { from { translate: 0 -8px; opacity: 1; } to { translate: 0 10px; opacity: 0; } }
 .pp-glass { position: absolute; inset: 0; border-radius: 7px; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 30%, transparent 31%, transparent 70%, rgba(255,255,255,.05) 71%, transparent 85%); }
-.pp-tile:hover .pp-glass { animation: ppSheen 1.2s ease; }
-@keyframes ppSheen { from { background-position: -200px 0; } }
+/* every cabinet gets the same sweep of light across its glass as it arrives, one after another (v216) */
+.pp-glass { overflow: hidden; }
+.pp-glass::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.34) 45%, rgba(255,255,255,.1) 60%, transparent); transform: translateX(-140%) skewX(-12deg); animation: ppSweep 1.5s ease-in-out var(--sweep, .4s) both; }
+@keyframes ppSweep { to { transform: translateX(360%) skewX(-12deg); } }
+@media (hover: hover) and (pointer: fine) { .pp-tile:hover .pp-glass::after { animation: ppSweep2 1s cubic-bezier(.3,.6,.3,1) both; } }
+@keyframes ppSweep2 { from { transform: translateX(-140%) skewX(-12deg); } to { transform: translateX(360%) skewX(-12deg); } }
 .pp-blurb { font-size: clamp(10.5px, 2.6vh, 13px); color: #e8dcc4; opacity: .9; line-height: 1.25; text-align: center; min-height: 2.5em; display: flex; align-items: center; justify-content: center; }   /* room for two lines in every cabinet so they all match */
 /* footer: amber LED counter · payout chip · PLAY button */
 .pp-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -1238,7 +1244,7 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
   background: linear-gradient(180deg, #fff0b0, #e6c36a 45%, #b8892e); border: 1px solid #5a3e10; box-shadow: 0 3px 0 #5a3e10, 0 0 14px rgba(255,200,90,.45); }
 .pp-play.resume { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 60%, #fff 40%), var(--acc) 50%, color-mix(in srgb, var(--acc) 60%, #000 40%)); box-shadow: 0 3px 0 rgba(0,0,0,.5), 0 0 14px var(--acc); animation: ppPulse 1.6s ease-in-out infinite; }
 @keyframes ppPulse { 50% { box-shadow: 0 3px 0 rgba(0,0,0,.5), 0 0 24px var(--acc); } }
-@media (prefers-reduced-motion: reduce) { .pp-spot, .pp-play.resume, .pp-tile, .pp-vault-wheel, .pp-valve, .pp-pour, .pp-drops { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .pp-spot, .pp-play.resume, .pp-tile, .pp-glass::after, .pp-vault-wheel, .pp-valve, .pp-pour, .pp-drops { animation: none !important; } }
 .pz-art { position: relative; flex: 1; min-height: 50px; border-radius: 10px; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(230,195,106,.25); overflow: hidden; }
 .vault-art i { position: absolute; border-radius: 6px; }
 .vault-art i.h { height: 18%; } .vault-art i.v { width: 13%; }

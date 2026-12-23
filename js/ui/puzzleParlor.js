@@ -31,7 +31,7 @@ export function renderPuzzleParlor(root, { onBack, onPlay }) {
   const tiles = h('div', { class: 'pp-tiles' }, PUZZLES.map((pz, n) => {
     const prog = pz.open ? bank.puzzle(pz.id) : null;
     const going = prog && (prog.board || prog.game);
-    return h('button', { class: 'pp-tile' + (pz.open ? '' : ' soon'), style: `--acc:${pz.acc};animation-delay:${n * 0.09}s`, disabled: !pz.open, onClick: () => { audio.play('tap'); onPlay(pz.id); } },
+    return h('button', { class: 'pp-tile' + (pz.open ? '' : ' soon'), style: `--acc:${pz.acc};animation-delay:${n * 0.09}s;--sweep:${0.45 + n * 0.25}s`, disabled: !pz.open, onClick: () => { audio.play('tap'); onPlay(pz.id); } },
       h('div', { class: 'pp-cab-top' }, h('div', { class: 'pp-name' }, pz.name)),
       h('div', { class: 'pp-screen' }, parlorArt(pz.id), h('i', { class: 'pp-glass' })),
       h('div', { class: 'pp-blurb' }, pz.blurb),
