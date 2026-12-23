@@ -8,6 +8,7 @@ import { titleFor } from '../content/titles.js';
 
 export function earnFeat(key) {
   const g = titleFor(key);
+  if (g?.once && (bank.state.stats.feats?.[key] || 0) >= g.per) return false;   // a one-time title already won (v218)
   const { before, after } = bank.addFeat(key);
   if (!g) return false;
   const was = Math.floor(before / g.per), now = Math.floor(after / g.per);
