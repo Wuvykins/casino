@@ -60,7 +60,7 @@ export function renderLobby(root, { onEnter }) {
         style: { left: r.x + '%', top: r.y + '%', width: r.w + '%', height: r.h + '%' },
         disabled: !open,
         onClick: () => { if (id === 'puzzles' && Date.now() - shownAt < 700) return; audio.play('tap'); if (isCashier) showBank(root, { onEnter }); else onEnter(id); },
-      }, id === 'puzzles'   // not in the painting: a spiral stair going down through the compass rose (v211), with a brass sign
+      }, id === 'puzzles'   // not in the painting: a spiral stair going down through the compass rose (v211), with a sign
         ? parlorStairs()
         : isCashier || !open || (broke && !g?.free)   // open games speak for themselves (the signs are in the painting); labels only where they add something
         ? h('span', { class: 'hs-label' }, isCashier ? (broke ? 'Cashier · ask Ken' : 'Cashier') : broke && g.open ? `${g.name} · need money` : `${g.name} · soon`)
@@ -455,8 +455,14 @@ export async function askName() {
 
 // The Puzzle Parlor's way in (v211; Nic: 'make it look like it's below the floor'): a round stairwell cut into the
 // floor, drawn in CSS 3D so it lies flat at the painting's angle — a brass rim, a railing on posts, spiral steps
-// winding down into a warm glow — and a little brass sign on a stand in front.
+// winding down into a warm glow — and a sign on a stand in front, in the same
+// black and gold as the plaques painted over the other games (v217).
 function parlorStairs() {
+  const jigsaw = () => {   // gold jigsaw piece, where the painted plaques have their spades and dice
+    const s = h('span', { style: 'display:contents' });
+    s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-2 .9-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20c0 1.1.9 2 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg>';
+    return s;
+  };
   const posts = Array.from({ length: 18 }, (_, i) => h('span', { class: 'pw-post', style: `--a:${i * 20}deg` }));
   return h('span', { class: 'parlor-stairs' },
     h('span', { class: 'pw-scene' },
@@ -465,5 +471,5 @@ function parlorStairs() {
         h('span', { class: 'pw-rim' }),
         ...posts,
         h('span', { class: 'pw-rail' })),
-      h('span', { class: 'pw-sign' }, h('span', { class: 'pw-sign-plate' }, '🧩 Puzzle Parlor', h('small', {}, '▼ DOWNSTAIRS')), h('span', { class: 'pw-sign-pole' }))));
+      h('span', { class: 'pw-sign' }, h('span', { class: 'pw-sign-plate' }, jigsaw(), 'Puzzle Parlor', jigsaw()), h('span', { class: 'pw-sign-pole' }))));
 }
