@@ -1162,16 +1162,83 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 @media (prefers-reduced-motion: reduce) { .pw-steps, .pw-glow { animation: none; } }
 
 /* the room */
-.pp-intro { text-align: center; color: var(--muted); font-size: clamp(12px, 3vh, 15px); }
-.pp-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.pp-tile { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 16px; border: 2px solid rgba(230,195,106,.55); background: linear-gradient(180deg, var(--felt), var(--felt-dark)); color: var(--ink); text-align: left; box-shadow: 0 6px 16px rgba(0,0,0,.4), inset 0 0 30px rgba(0,0,0,.25); min-height: 0; }
-.pp-tile:active:not(:disabled) { transform: translateY(1px); }
-.pp-tile.soon { opacity: .45; filter: grayscale(.6); border-style: dashed; }
-.pp-name { font-family: Georgia, 'Times New Roman', serif; color: var(--gold); font-weight: 700; font-size: clamp(16px, 4.4vh, 24px); }
-.pp-blurb { font-size: clamp(11px, 2.8vh, 14px); color: var(--ink); opacity: .85; }
-.pp-foot { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-size: clamp(11px, 2.6vh, 13px); }
-.pp-level { color: var(--gold); font-weight: 700; }
-.pp-pays { color: var(--muted); }
+/* ================= Puzzle Parlor menu (v215: casino-floor polish) ================= */
+.puzzle-parlor { background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(255,214,140,.16), transparent 70%),
+    radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.65), transparent 60%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.025) 0 2px, transparent 2.5px) 0 0 / 22px 22px,
+    radial-gradient(ellipse at 50% 40%, #3a0f16 0%, #22080c 55%, #120406 100%);
+  overflow: hidden; }
+/* damask hint + spotlights falling on the cabinets */
+.pp-room { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 60px, rgba(0,0,0,.12) 60px 61px, rgba(255,215,140,.03) 61px 62px); }
+.pp-spot { position: absolute; top: -10%; width: 34%; height: 120%; background: radial-gradient(ellipse 50% 60% at 50% 30%, rgba(255,226,170,.13), transparent 70%); filter: blur(2px); animation: ppSpot 7s ease-in-out infinite alternate; }
+.pp-spot.s1 { left: 0; } .pp-spot.s2 { left: 33%; animation-delay: -2.3s; } .pp-spot.s3 { left: 66%; animation-delay: -4.6s; }
+@keyframes ppSpot { from { opacity: .7; } to { opacity: 1; } }
+.puzzle-parlor > .topbar, .puzzle-parlor > .pp-tiles { position: relative; z-index: 1; }
+.puzzle-parlor .leave-btn { border-color: #c9a84c; background: linear-gradient(180deg, #2a1208, #160804); color: #f6dc8a; box-shadow: 0 0 0 1px #4a2a10, 0 4px 12px rgba(0,0,0,.5); }
+.puzzle-parlor .topbar-bank { color: #d8c8a8; }
+.puzzle-parlor .topbar-bank b { color: #f6dc8a; }
+
+/* the marquee: an Art Deco sign — double gold frame, no bulbs */
+.pp-marquee { flex: 1; max-width: 520px; margin: 0 auto; position: relative; padding: clamp(5px, 1.6vh, 10px) 22px; text-align: center;
+  background: linear-gradient(180deg, #3b0c12, #1d0508); border: 1.5px solid #e6c36a; border-radius: 6px;
+  box-shadow: 0 0 0 4px #1d0508, 0 0 0 5.5px #a8822e, 0 10px 26px rgba(0,0,0,.6), inset 0 0 26px rgba(255,180,90,.14); }
+.pp-title { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(18px, 5.4vh, 30px) !important; letter-spacing: .04em; line-height: 1.05;
+  background: linear-gradient(180deg, #fff4c4 0%, #f2cf6a 45%, #b98622 55%, #f6dc8a 100%); -webkit-background-clip: text; background-clip: text; color: transparent !important; filter: drop-shadow(0 2px 0 #4a2a08) drop-shadow(0 0 10px rgba(255,200,90,.35)); }
+.pp-sub { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(8px, 2vh, 10.5px); letter-spacing: .3em; text-transform: uppercase; color: #e9c98a; opacity: .85; }
+.pp-sub i { flex: 0 1 48px; height: 1px; background: linear-gradient(90deg, transparent, #e6c36a); }
+.pp-sub i:last-child { background: linear-gradient(270deg, transparent, #e6c36a); }
+
+
+/* the cabinets */
+.pp-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: clamp(10px, 2.4vw, 22px); padding: 4px clamp(0px, 2vw, 18px) 2px; }
+.pp-tile { --acc: #e6c36a; position: relative; max-height: 100%; display: flex; flex-direction: column; gap: clamp(4px, 1.2vh, 8px); padding: 0 clamp(8px, 1.6vh, 12px) clamp(8px, 1.8vh, 12px); min-height: 0; text-align: left; color: var(--ink);
+  border-radius: 18px 18px 14px 14px; border: 2px solid #c9a84c;
+  background: linear-gradient(180deg, #2c1a10 0%, #1a0e08 60%, #120904 100%);
+  box-shadow: 0 0 0 1px #3a2208, inset 0 1px 0 rgba(255,230,170,.25), inset 0 0 0 4px rgba(0,0,0,.25), 0 14px 26px rgba(0,0,0,.6), 0 0 34px -8px var(--acc);
+  animation: ppCabIn .5s cubic-bezier(.2,.9,.3,1.2) backwards; transition: transform .18s ease, box-shadow .18s ease; }
+@keyframes ppCabIn { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+.pp-tile:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 0 0 1px #3a2208, inset 0 1px 0 rgba(255,230,170,.3), inset 0 0 0 4px rgba(0,0,0,.25), 0 18px 30px rgba(0,0,0,.65), 0 0 46px -4px var(--acc); }
+.pp-tile:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+.pp-tile.soon { opacity: .45; filter: grayscale(.6); }
+/* lit name sign on top of each cabinet, in the cabinet's own colour */
+.pp-cab-top { position: relative; margin: 0 calc(-1 * clamp(8px, 1.6vh, 12px)); padding: clamp(5px, 1.6vh, 9px) 10px clamp(4px, 1.3vh, 7px); border-radius: 16px 16px 6px 6px; text-align: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 70%, #fff 30%) 0%, var(--acc) 38%, color-mix(in srgb, var(--acc) 55%, #000 45%) 100%);
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.35), 0 3px 0 #c9a84c, 0 0 18px -2px var(--acc); }
+.pp-name { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: clamp(15px, 4.3vh, 23px); color: #fff8e4; letter-spacing: .02em; text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 0 12px rgba(255,255,255,.35); margin-top: 3px; white-space: nowrap; }
+/* the screen: the art behind glass in a brass bezel */
+.pp-screen { position: relative; flex: 0 1 auto; aspect-ratio: 4 / 3; min-height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 3px solid #c9a84c; background: radial-gradient(ellipse at 50% 35%, #1d4a32, #0a1d12); box-shadow: 0 2px 6px rgba(0,0,0,.6), inset 0 0 0 1px #5a3e10, inset 0 0 18px rgba(0,0,0,.7); container-type: size; }
+/* the art keeps its 4:3 shape whatever the cabinet's height (an iPad's tall cabinets stretched it) */
+.pp-screen .pz-art { flex: none; width: min(100cqw, 133cqh); height: min(100cqh, 75cqw); }
+.pp-screen .pz-art { border-radius: 7px; background: transparent; box-shadow: none; }
+.pp-keyart svg { display: block; width: 100%; height: 100%; }
+.pp-vault-wheel { animation: ppWheel 9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ppWheel { 0%, 60% { rotate: 0deg; } 80%, 100% { rotate: 90deg; } }
+.pp-valve { animation: ppWheel 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.pp-pour { animation: ppPour 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: top; }
+@keyframes ppPour { to { scale: 1 1.03; opacity: .85; } }
+.pp-drops { animation: ppDrops 1.4s linear infinite; }
+@keyframes ppDrops { from { translate: 0 -8px; opacity: 1; } to { translate: 0 10px; opacity: 0; } }
+.pp-glass { position: absolute; inset: 0; border-radius: 7px; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 30%, transparent 31%, transparent 70%, rgba(255,255,255,.05) 71%, transparent 85%); }
+.pp-tile:hover .pp-glass { animation: ppSheen 1.2s ease; }
+@keyframes ppSheen { from { background-position: -200px 0; } }
+.pp-blurb { font-size: clamp(10.5px, 2.6vh, 13px); color: #e8dcc4; opacity: .9; line-height: 1.25; text-align: center; min-height: 2.5em; display: flex; align-items: center; justify-content: center; }   /* room for two lines in every cabinet so they all match */
+/* footer: amber LED counter · payout chip · PLAY button */
+.pp-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pp-level { display: flex; flex-direction: column; align-items: center; padding: 2px 7px 3px; border-radius: 6px; background: #0a0503; border: 1px solid #5a3e10; box-shadow: inset 0 0 8px rgba(0,0,0,.9);
+  font-family: 'Courier New', ui-monospace, monospace; font-weight: 700; font-size: clamp(12px, 3.4vh, 18px); color: #ffb43a; text-shadow: 0 0 6px rgba(255,150,30,.8); letter-spacing: .12em; line-height: 1; }
+.pp-level small { font-family: system-ui, sans-serif; font-size: 7.5px; letter-spacing: .2em; color: #c9a84c; text-shadow: none; margin-bottom: 1px; }
+.pp-chip { position: relative; width: clamp(34px, 9.5vh, 48px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: radial-gradient(circle, var(--acc) 0 52%, #f6efe0 53% 57%, var(--acc) 58%), repeating-conic-gradient(#f6efe0 0 15deg, var(--acc) 15deg 45deg);
+  background-blend-mode: normal; box-shadow: 0 3px 6px rgba(0,0,0,.6), inset 0 0 0 2px rgba(0,0,0,.25); }
+.pp-chip::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(#f6efe0 0 12deg, transparent 12deg 45deg); -webkit-mask: radial-gradient(circle, transparent 0 66%, #000 67%); mask: radial-gradient(circle, transparent 0 66%, #000 67%); }
+.pp-chip span { position: relative; padding: 1px 3px; border-radius: 6px; background: rgba(0,0,0,.35); font-size: clamp(7.5px, 2vh, 10px); font-weight: 800; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.7); letter-spacing: -.02em; }
+.pp-play { padding: clamp(4px, 1.3vh, 7px) clamp(8px, 1.8vh, 14px); border-radius: 999px; font-weight: 800; font-size: clamp(11px, 2.8vh, 14px); letter-spacing: .08em; white-space: nowrap; color: #2a1a06;
+  background: linear-gradient(180deg, #fff0b0, #e6c36a 45%, #b8892e); border: 1px solid #5a3e10; box-shadow: 0 3px 0 #5a3e10, 0 0 14px rgba(255,200,90,.45); }
+.pp-play.resume { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 60%, #fff 40%), var(--acc) 50%, color-mix(in srgb, var(--acc) 60%, #000 40%)); box-shadow: 0 3px 0 rgba(0,0,0,.5), 0 0 14px var(--acc); animation: ppPulse 1.6s ease-in-out infinite; }
+@keyframes ppPulse { 50% { box-shadow: 0 3px 0 rgba(0,0,0,.5), 0 0 24px var(--acc); } }
+@media (prefers-reduced-motion: reduce) { .pp-spot, .pp-play.resume, .pp-tile, .pp-vault-wheel, .pp-valve, .pp-pour, .pp-drops { animation: none !important; } }
 .pz-art { position: relative; flex: 1; min-height: 50px; border-radius: 10px; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(230,195,106,.25); overflow: hidden; }
 .vault-art i { position: absolute; border-radius: 6px; }
 .vault-art i.h { height: 18%; } .vault-art i.v { width: 13%; }
