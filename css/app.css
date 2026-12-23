@@ -1153,11 +1153,12 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 .pw-post { position: absolute; left: 50%; top: 50%; width: 3px; height: 10%; margin-left: -1.5px; background: linear-gradient(90deg, #5a3a14, #dba850 50%, #5a3a14); transform-origin: 50% 100%;
   transform: rotateZ(var(--a)) translateY(-445%) rotateX(-90deg); }
 .pw-rail { position: absolute; inset: 5.5%; border-radius: 50%; border: 3px solid #c08d3e; box-shadow: 0 0 0 1px #3a2410, 0 0 6px rgba(255,190,100,.35); transform: translateZ(10cqw); }
-/* the sign on its pole, in front of the stairs: the same plaque as the painted ones over the other games — near-black
-   face, bronze edge, thin gold inner line, gold small caps with a gold symbol either side (v217) */
-.pw-sign { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
-.pw-sign-plate { position: relative; display: flex; align-items: center; gap: .5em; padding: .42em .8em .46em; border-radius: 5px; background: linear-gradient(180deg, #241a12, #120d09 55%, #0b0806); color: #f0d296; border: 2px solid #8f6a2c; box-shadow: 0 0 0 1px #2a1a0a, inset 0 0 0 2px #0b0806, inset 0 0 0 3px #b98f45, 0 5px 11px rgba(0,0,0,.65); font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: clamp(11px, 3.2vh, 19px); line-height: 1; white-space: nowrap; font-variant: small-caps; letter-spacing: .04em; text-shadow: 0 1px 1px #000, 0 0 7px rgba(240,190,100,.35); }
-.pw-sign-plate svg { width: .85em; height: .85em; fill: #e9c583; flex: none; }
+/* the sign on its pole, in front of the stairs: v211's size and wording, in the colours of the painted plaques over the
+   other games — near-black face, bronze edge, thin gold inner line, gold lettering (v217; Nic: same colours, not wider) */
+.pw-sign { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.pw-sign-plate { display: flex; flex-direction: column; align-items: center; padding: 2px 9px 3px; border-radius: 7px; background: linear-gradient(180deg, #241a12, #120d09 55%, #0b0806); color: #f0d296; border: 1px solid #a87c34; box-shadow: inset 0 0 0 1px #0b0806, inset 0 0 0 1.5px #b98f45, 0 4px 10px rgba(0,0,0,.6); font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: clamp(10px, 2.4vh, 14px); line-height: 1.1; white-space: nowrap; text-shadow: 0 1px 1px #000; }
+.pw-sign-plate small { font-size: .7em; letter-spacing: .08em; font-weight: 700; color: #d9b06a; }
+.pw-emoji { color: transparent; text-shadow: 0 0 0 #e9c583; }   /* the same puzzle piece, tinted gold */
 .pw-sign-pole { width: 4px; height: clamp(4px, 1.2vh, 8px); background: linear-gradient(90deg, #4a3010, #c9963f, #4a3010); }
 .hotspot.parlor:active .pw-sign-plate { transform: translateY(1px); filter: brightness(1.25); }
 @media (prefers-reduced-motion: reduce) { .pw-steps, .pw-glow { animation: none; } }
