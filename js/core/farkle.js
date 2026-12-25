@@ -1,4 +1,4 @@
-// Farkle: six dice, set aside scoring dice, push your luck. First to 10,000 (everyone else gets one last turn).
+// Farkle: six dice, set aside scoring dice, push your luck. First to 5,000 (everyone else gets one last turn).
 //
 // Scoring (a common family set):
 //   single 1 = 100, single 5 = 50
@@ -14,7 +14,7 @@
 //   g.select([0, 3]);         // indices of dice to set aside; must all score -> phase 'decide'
 //   g.roll() or g.bank();
 //   events: roll{playerId,dice}, farkle, select{...}, hotDice, bank{points,score}, turn{playerId}, finalRound, over{winner}
-export const TARGET = 10000;
+export const TARGET = 5000;   // v223 (Nic: '10,000 … the game lasts too long')
 export const ENTRY = 500;
 
 export function counts(vals) { const c = [0, 0, 0, 0, 0, 0, 0]; for (const v of vals) c[v]++; return c; }

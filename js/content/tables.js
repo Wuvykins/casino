@@ -41,7 +41,7 @@ export const CRIBBAGE_TABLES = [
   { id: 'crib-5000', game: 'cribbage', name: 'Cribbage $5,000 a game', stake: 5000, minBuy: 15000, maxBuy: 100000, winPays: 10, tier: 5, nudge: 20 },
 ];
 
-// Farkle: everybody puts up the stake, the winner takes the pot. First to 10,000.
+// Farkle: everybody puts up the stake, the winner takes the pot. First to 5,000 (v223; was 10,000).
 // save = how many of your farkles in 100 quietly come up scoring instead (farkleSave in core/luck.js)
 export const FARKLE_TABLES = [
   { id: 'fk-10',   game: 'farkle', name: 'Farkle $10 a game',    stake: 10,   minBuy: 30,    maxBuy: 200,    winPays: 10, tier: 1, save: 50 },

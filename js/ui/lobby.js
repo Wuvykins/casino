@@ -22,7 +22,7 @@ const GAMES = [
   { id: 'holdem', name: "Texas Hold'em", sub: 'Limit & No-Limit', open: true, icon: '♠' },
   { id: 'blackjack', name: 'Blackjack', sub: '6 decks · 3 to 2', open: true, icon: '21' },
   { id: 'slots', name: 'Slots', sub: 'Van Halen · Hot for Jackpot · plays on tokens', open: true, icon: '7' },
-  { id: 'farkle', name: 'Farkle', sub: 'First to 10,000', open: true, icon: '⚄' },
+  { id: 'farkle', name: 'Farkle', sub: 'First to 5,000', open: true, icon: '⚄' },
   { id: 'cribbage', name: 'Cribbage', sub: 'First to 121', open: true, icon: '15' },
   { id: 'puzzles', name: 'Puzzle Parlor', sub: 'Free puzzles that pay a little', open: true, icon: '🧩', free: true },
 ];
