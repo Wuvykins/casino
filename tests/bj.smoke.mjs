@@ -62,6 +62,11 @@ while (Date.now() - t0 < 180000) {
   }
   const bar = await page.$('.actionbar:not(.hidden)');
   if (bar) {
+    // v221: every hand on the table shows exactly the engine's cards (a split once drew a card twice)
+    const mismatch = await page.evaluate(() => { const t = globalThis.__bj; if (!t?.round) return null; const out = [];
+      for (const p of t.round.players) p.hands.forEach((hd, i) => { const he = t.seatEls[p.id]?.hands.children[i]; const n = he ? he.querySelectorAll('.bj-hand-cards .pcard').length : 0; if (n !== hd.cards.length) out.push(`${p.id} hand ${i}: table ${n}, engine ${hd.cards.length}`); });
+      return out.length ? out.join('; ') : null; });
+    if (mismatch) { console.error('blackjack table/engine mismatch: ' + mismatch); await page.screenshot({ path: 'tests/shots/bj-mismatch.png' }); process.exit(1); }
     const buttons = await bar.$$('button.act:not([disabled])');
     const labels = await Promise.all(buttons.map((b) => b.innerText()));
     if (await bar.$('.ins-label')) { insuranceAsks++; await buttons[Math.floor(Math.random() * buttons.length)].click(); continue; }

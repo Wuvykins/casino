@@ -148,6 +148,7 @@ export class BlackjackTable {
 
   // ---------- main loop ----------
   async run() {
+    globalThis.__bj = this;   // browser tests compare the table with the engine
     this.say(this.resumed ? `Welcome back to ${this.table.name}. Place your bet.` : `Welcome to ${this.table.name}. Place your bet.`);
     if (!this.resumed) for (const s of this.seats) if (!s.isHuman && this.talk(s, 'greet', {}, 0.6)) await this.wait(500);   // no 'deal me in' when coming back
     while (!this.stopped) {
@@ -326,11 +327,19 @@ export class BlackjackTable {
           break;
         }
         case 'split': {
+          // v221 fix (Nic: 'this should've been 18'): this used to rebuild the hands from the engine, but by the time
+          // the event is drawn the engine has already dealt the split hand its next card — and that card's own event
+          // then added it a second time, so a card showed up twice. Now the table just moves the second card of the
+          // split pair into a new hand beside it; the cards that follow arrive through their own events.
           const E = this.seatEls[ev.playerId];
-          // rebuild both hands from engine state
           const p = r.player(ev.playerId);
-          clear(E.hands);
-          p.hands.forEach((hd, i) => { const he = this.handEl(E, i); for (const c of hd.cards) he.querySelector('.bj-hand-cards').append(cardEl(c, { small: ev.playerId !== HUMAN })); this.setBetTag(he, hd.bet); });
+          const src = this.handEl(E, ev.handIndex);
+          const cards = src.querySelectorAll('.bj-hand-cards .pcard');
+          const moved = cards[cards.length - 1];
+          const nh = h('div', { class: 'bj-hand' }, h('div', { class: 'bj-hand-cards' }), h('div', { class: 'bj-hand-total' }), h('div', { class: 'bj-hand-tag' }), h('div', { class: 'bj-hand-bet' }));
+          src.after(nh);
+          if (moved) nh.querySelector('.bj-hand-cards').append(moved);
+          p.hands.forEach((hd, i) => this.setBetTag(this.handEl(E, i), hd.bet));
           this.refreshTotals();
           audio.play('chips');
           await this.wait(300);

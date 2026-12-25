@@ -566,6 +566,8 @@ body.portrait #rotate { display: grid; }
 .bj.has-art .actionbar.betting .btn.ghost.small { font-family: var(--serif); background: rgba(0,0,0,.35); border-color: rgba(255,255,255,.14); color: #f3ead6; font-weight: 700; }
 .bj.has-art .actionbar.betting .act.raise { margin-left: 12px; font-family: var(--serif); font-weight: 700; font-size: clamp(18px, 5vh, 26px); min-width: clamp(88px, 13vw, 130px); min-height: clamp(48px, 12vh, 70px); align-self: center; background: linear-gradient(180deg, #f3d98a, #cfa640 55%, #b98f2f); color: #2a1e00; border: 1px solid #7a5d16; box-shadow: 0 0 0 1px rgba(255,236,170,.5) inset, 0 4px 10px rgba(0,0,0,.45); }
 .bj.has-art .actionbar.betting .act.raise[disabled] { filter: saturate(.3) brightness(.7); }
+/* v221: Double / Split you can't use now look switched off (they looked just as lit as the rest) */
+.bj .actionbar:not(.betting) .act[disabled] { opacity: .35; filter: grayscale(.7); }
 .bj.has-art .bj-portrait .bubble { position: absolute; left: 50%; bottom: calc(100% - 10px); transform: translate(-50%, 0) scale(.9); font-size: 15px; max-width: 200px; white-space: normal; }
 .bj.has-art .bj-portrait .bubble.show { transform: translate(-50%, 0) scale(1); }
 .bj.has-art .bj-human-plate .nameplate { margin-top: 0; }
