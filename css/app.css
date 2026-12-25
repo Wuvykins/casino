@@ -1282,7 +1282,11 @@ label.check { font-family: Georgia, 'Times New Roman', serif; color: #eee5cc; }
 .vb-block { position: absolute; left: 0; top: 0; transition: transform .09s linear; touch-action: none; cursor: grab; z-index: 1; }
 .vb-block.held { z-index: 3; filter: brightness(1.12) drop-shadow(0 5px 8px rgba(0,0,0,.55)); }
 .vb-block.exiting { transition: transform .38s cubic-bezier(.4,0,.9,.6), opacity .38s; opacity: .2; pointer-events: none; }
-.vb-cell { position: absolute; }
+.vb-block.exiting .vb-cell { pointer-events: none; }
+.vb-cell { position: absolute; pointer-events: auto; }
+/* v220: only a block's own cells catch a finger. The block's box is its bounding rectangle, so an L-shaped block's
+   empty corner used to swallow touches meant for a block sitting in that corner (Nic: 'I can't move the red square') */
+.vb-block { pointer-events: none; }
 .vb-face { position: absolute; background: var(--c0); border: 0 solid var(--c2); }
 .vb-face.top { box-shadow: inset 0 3px 0 rgba(255,255,255,.35); }
 .vb-face.bottom { box-shadow: inset 0 -4px 0 rgba(0,0,0,.25); }
