@@ -1,7 +1,8 @@
 // Waterworks (v206): the Puzzle Parlor's pipe puzzle — replaces Ring Toss. Water comes in from a tap on the edge of
 // the board; turn the pipes so it reaches every basin. Pipes: straight, elbow, tee, cross. Water splits evenly at
 // every branch. Extras, by difficulty: no spilling (every drop must reach a basin), valves (tap to open / close —
-// some main pipes start shut, some side pipes leak until you close them), rusted pipes that can't be turned.
+// some main pipes start shut, some side pipes leak until you close them; since v222 many valves need nothing, and
+// some are red herrings on pipes the water never uses), rusted pipes that can't be turned.
 // BONUS round (every 6th board): two basins on opposite sides must end up exactly level — one clean split, both
 // halves delivered, nothing spilt. Pays double.
 // HEAT (v208, from difficulty 7): a fixed BOILER on the board heats whatever runs through it. One basin (red, flame)
@@ -28,8 +29,11 @@ export function settingsFor(diff) {
     rows: 3 + Math.round(d * 0.2),      // 3 … 5
     basins: d < 2 ? 1 : d < 6 ? 2 : 3,
     noSpill: d >= 2,
-    valves: d < 3 ? 0 : d < 7 ? 1 : 2,  // main-line valves that start shut
-    leaks: d < 4 ? 0 : d < 8 ? 1 : 2,   // side pipes that leak until their valve is closed
+    valves: d < 3 ? 0 : d < 7 ? 1 : 2,  // main-line valves; each starts shut (open it) only some of the time (v222)
+    shutChance: 0.3,                    //   …the rest are already open and need nothing
+    leaks: d < 4 ? 0 : d < 8 ? 1 : 2,   // side pipes that may leak until their valve is closed
+    leakChance: 0.3,
+    herrings: d < 3 ? 0 : d < 6 ? 1 : 2,   // red-herring valves on pipes the answer never uses (v222)
     rusted: Math.max(0.08, 0.3 - d * 0.022),
     decoyTee: 0.1 + d * 0.03,
     heat: d >= 7,                       // a boiler; one hot basin, the rest must stay cold
@@ -259,8 +263,11 @@ function buildOnce(rng, s, bonus) {
   // through a fixed valve that starts OPEN and dead-ends (close it). Not in the bonus round.
   if (!bonus) {
     const straights = cells.filter((c) => c.main && c.kind === 'straight');
-    for (let i = 0; i < s.valves && straights.length; i++) { const c = straights.splice(rng.int(straights.length), 1)[0]; c.kind = 'valve'; c.open = true; c.startShut = true; }
+    // v222 (Nic: 'lets not always need check valves, and use them as red herrings'): a main-line valve starts shut
+    // only some of the time — otherwise it's already open and touching it is a wasted move
+    for (let i = 0; i < s.valves && straights.length; i++) { const c = straights.splice(rng.int(straights.length), 1)[0]; c.kind = 'valve'; c.open = true; c.startShut = rng.chance(s.shutChance); }
     for (let i = 0; i < s.leaks; i++) {
+      if (!rng.chance(s.leakChance)) continue;
       // a main elbow or straight next to a free cell: give it a third side toward that cell, and put a valve there
       const cand = [];
       for (const c of cells) {
@@ -279,12 +286,17 @@ function buildOnce(rng, s, bonus) {
       const far = cellAt(b, n.x + STEP[d][0], n.y + STEP[d][1]);
       if (far && !far.main && sidesOf(far).includes(OPP[d])) { far.kind = 'empty'; }
     }
+    // red herrings: a few straight decoys (already turned so they face no main pipe) become fixed valves, open or
+    // shut at random. Water never reaches them in the answer, so their setting doesn't matter
+    const plain = cells.filter((c) => !c.main && c.kind === 'straight');
+    for (let i = 0; i < s.herrings && plain.length; i++) { const c = plain.splice(rng.int(plain.length), 1)[0]; c.kind = 'valve'; c.fixed = true; c.herring = true; c.open = rng.chance(0.5); }
   }
   // check the answer really works
   if (!isSolved(b)) return null;
   // rusted pipes (fixed, already right) — never the leak valves' neighbours' only way, keep a few
   for (const c of cells) if (!c.fixed && c.kind !== 'empty' && c.kind !== 'cross' && rng.chance(s.rusted)) c.fixed = true;
-  b.solution = cells.map((c) => ({ rot: c.rot, open: c.kind === 'valve' ? !!c.open : undefined }));
+  // (a red-herring valve has no 'right' setting: open stays undefined)
+  b.solution = cells.map((c) => ({ rot: c.rot, open: c.kind === 'valve' && !c.herring ? !!c.open : undefined }));
   // scramble: every turnable pipe to a random different-looking turn; valves to their wrong setting
   for (const c of cells) {
     if (c.kind === 'valve') { if (c.startShut) c.open = false; if (c.startOpen) c.open = true; delete c.startShut; delete c.startOpen; continue; }
@@ -311,7 +323,7 @@ export function generateBoard(diff, { bonus = false, seed = (Math.random() * 2 *
 export function hintCell(b) {
   for (let i = 0; i < b.cells.length; i++) {
     const c = b.cells[i], s = b.solution[i];
-    if (c.kind === 'valve') { if (!!c.open !== !!s.open) return { i, valve: true }; continue; }
+    if (c.kind === 'valve') { if (s.open !== undefined && !!c.open !== !!s.open) return { i, valve: true }; continue; }
     if (c.fixed || c.kind === 'empty') continue;
     if (!sameRot(c, c.rot, s.rot)) return { i, turns: (s.rot - c.rot + 4) % 4 };
   }

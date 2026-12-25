@@ -24,6 +24,23 @@ for (let d = 0; d <= 10; d++) for (const bonus of [false, true]) for (let i = 0;
   for (let t = 0; t < 200; t++) { const hc = hintCell(h); if (!hc) break; const c = h.cells[hc.i]; if (hc.valve) c.open = !c.open; else c.rot = (c.rot + hc.turns) % 4; }
   if (!isSolved(h, flow(h))) fail(`diff ${d}: following the hints doesn't solve it`);
 }
+// v222: valves aren't always needed — some boards' valves all start right, and red herrings sit off the water's path
+{
+  let herrings = 0, idle = 0, needed = 0;
+  for (let d = 3; d <= 10; d++) for (let i = 0; i < 40; i++) {
+    const b = generateBoard(d, { seed: 7000 + d * 97 + i });
+    b.cells.forEach((c, k) => {
+      if (c.kind !== 'valve') return;
+      if (c.herring) { herrings++; if (b.solution[k].open !== undefined) fail('a red herring has a right setting'); return; }
+      if (!!c.open === !!b.solution[k].open) idle++; else needed++;
+    });
+    // flipping every red herring either way never breaks the answer
+    const s = solved(b); s.cells.forEach((c) => { if (c.herring) c.open = !c.open; });
+    if (!isSolved(s, flow(s))) fail(`diff ${d}: a red herring matters`);
+  }
+  if (!herrings || !idle || !needed) fail(`valve mix: ${herrings} herrings, ${idle} already right, ${needed} to set`);
+  console.log(`waterworks valves (diff 3–10, 320 boards): ${needed} need setting, ${idle} already right, ${herrings} red herrings`);
+}
 if (!(nextDifficulty(5, { restarts: 0, hints: 0, seconds: 20, cells: 20 }) > 5) || !(nextDifficulty(5, { restarts: 2, hints: 3, seconds: 900, cells: 20 }) < 5)) fail('difficulty steering');
 if (payoutFor(0, false) !== 3 || payoutFor(10, true) !== 15 || payoutFor(10, true, true) !== 30) fail('payouts');
 console.log(`waterworks: ${n} boards across difficulty 0–10 (half of them balance bonuses, hot jobs from 7) — each solved by its own answer and by the hints`);

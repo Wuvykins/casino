@@ -1,5 +1,5 @@
 // Waterworks (v206) — the Puzzle Parlor's pipe puzzle (replaced Ring Toss). Rules and board building live in
-// core/waterworks.js. Hold a pipe and drag your finger round it: it turns with your finger, either way, and snaps to
+// core/waterworks.js. Tap a pipe to turn it a quarter (v222), or hold it and drag your finger round it: it turns with your finger, either way, and snaps to
 // the nearest quarter when you let go. Tap a valve's red wheel to open or close it. Water flows live from the tap; fill
 // every basin (with no spilling, from difficulty 2). Every 6th board is a Balance bonus: two basins on opposite sides
 // must end up exactly level — pays double. From difficulty 7 (v208) a boiler heats the water: the flame basin wants
@@ -57,7 +57,7 @@ export class Waterworks {
       ? 'BONUS: get the two basins exactly level — split the water once, evenly, and spill nothing.'
       : b.heat
         ? 'HOT JOB: run water through the boiler to the 🔥 basin, and keep hot water out of the ❄ basins' + (b.coolAfter ? ` — it cools after ${b.coolAfter} pipes past the boiler.` : '.') + ' No spilling.'
-        : 'Hold a pipe and turn it with your finger. Tap a red wheel to open or close a valve. Fill every basin' + (b.noSpill ? ' — no spilling.' : '.');
+        : 'Tap a pipe to turn it, or turn it with your finger. Tap a red wheel to open or close a valve — not every valve needs it. Fill every basin' + (b.noSpill ? ' — no spilling.' : '.');
     const side = h('div', { class: 'pz-side' }, h('div', { class: 'pz-how' + (b.bonus ? ' bonus' : b.heat ? ' heat' : '') }, how), this.payEl, this.noteEl, h('div', { class: 'pz-btns row' }, this.hintBtn, this.restartBtn));
     this.svg = sv('svg', { class: 'ww-svg' });
     this.frameEl = h('div', { class: 'ww-frame' }, this.svg);
@@ -237,12 +237,10 @@ export class Waterworks {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       if (c.kind === 'valve') { if (moved < 14) this.toggleValve(c); return; }
       if (!turnable) { audio.play('check'); this.wiggle(i); this.noteEl.textContent = c.kind === 'cross' ? 'A cross goes every way — no need to turn it.' : c.kind === 'boiler' ? 'The boiler is bolted down — bring the water to it.' : 'That pipe is rusted solid — work around it.'; return; }
-      const k = Math.round(delta / 90);
-      if (!k) {
-        spin.setAttribute('transform', `rotate(${c.rot * 90})`);
-        if (moved < 14) this.noteEl.textContent = 'Hold the pipe and slide your finger round it to turn it.';
-        return;
-      }
+      let k = Math.round(delta / 90);
+      // v222 (Nic: 'allow the pieces to rotate by just tapping them as well'): a tap turns it a quarter clockwise
+      if (!k && moved < 14) k = 1;
+      if (!k) { spin.setAttribute('transform', `rotate(${c.rot * 90})`); return; }
       c.rot = (((c.rot + k) % 4) + 4) % 4;
       this.prog.board.moves++;
       // Master Plumber (v213) counts moves that don't land a piece where the answer has it
@@ -258,7 +256,8 @@ export class Waterworks {
     c.open = !c.open;
     this.prog.board.moves++;
     const ans = this.prog.board.solution?.[this.prog.board.cells.indexOf(c)];
-    if (ans && !!ans.open !== c.open) this.prog.board.wrong = (this.prog.board.wrong || 0) + 1;
+    // a valve set away from the answer is a wrong move — and so is any tap on a red herring (v222)
+    if (ans && (ans.open === undefined || !!ans.open !== c.open)) this.prog.board.wrong = (this.prog.board.wrong || 0) + 1;
     audio.play(c.open ? 'deal' : 'check');
     this.after();
   }
