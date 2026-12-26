@@ -1,7 +1,7 @@
 // The cribbage table: one opponent across from you, a board along the top, your cards big along the bottom.
 import { wireHurry } from './hurry.js';
 import { h, clear, sleep, modal, toast } from './dom.js';
-import { cardEl, chipStackEl, portraitEl, creditCardEl, chooseDeckBack, askLeave, resultBanner, countTo } from './components.js';
+import { cardEl, chipStackEl, portraitEl, creditCardEl, chooseDeckBack, askLeave, resultBanner, countTo , enableCardZoom } from './components.js';
 import { Game, scorePlay, chooseDiscard, choosePlay, pegValue, TARGET } from '../core/cribbage.js';
 import { cribNudge, luckyCribDeck, luckyStarter } from '../core/luck.js';
 import { RANK_LABEL, SUIT_GLYPH, cardKey, sameCard } from '../core/cards.js';
@@ -108,6 +108,8 @@ export class CribbageTable {
     this.el.append(this.topbar, this.felt, this.actionBar, this.gearBtn, noteButton(this.root));
     if (this.scene) this.el.append(this.boardEl);   // over the painted board (scene-board: in % of the whole screen; art: sized to cover it)
     this.root.append(this.el);
+    // tap the pegging pile, the starter, or a hand being counted to see it big (v225) — not your own hand, where a tap picks a card
+    enableCardZoom(this.el, '.cb-pile, .cb-show-cards, .cb-opp-hand, .cb-deck');
     this.unsubBank = bank.onChange(() => { const b = this.topbar.querySelector('.bank-amt'); if (b) b.textContent = fmt$(bank.state.bank); });
   }
 

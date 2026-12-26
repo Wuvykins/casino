@@ -158,3 +158,29 @@ export function countTo(el, value, format) {
   };
   el._countRaf = requestAnimationFrame(step);
 }
+
+// Tap a hand to see it big (v225; Nic: his dad 'is struggling to see the cards … when he taps on a specific hand, it
+// pops up bigger until he untaps it'). Any tap on an element matching `selector` inside `screen` that holds face-up
+// cards opens them, large, over a dimmed table; the next tap anywhere puts them back. `caption(el)` may add a line.
+export function enableCardZoom(screen, selector, caption = () => '') {
+  screen.addEventListener('click', (e) => {
+    if (document.querySelector('.card-zoom')) return;
+    const box = e.target.closest(selector);
+    if (!box || !screen.contains(box)) return;
+    const cards = [...box.querySelectorAll('.pcard:not(.down)')];
+    if (!cards.length) return;
+    const row = h('div', { class: 'cz-row' + (cards.length > 5 ? ' many' : '') });
+    for (const c of cards) {
+      const k = c.cloneNode(true);
+      k.classList.remove('small', 'dealt', 'hl', 'dim', 'starter');
+      // keep the card's picture (it's an inline background); drop where it sat on the table
+      for (const prop of ['transform', 'margin', 'margin-left', 'margin-top', 'left', 'top', 'width', 'height', 'position', 'z-index', 'rotate', 'translate']) k.style.removeProperty(prop);
+      row.append(k);
+    }
+    const text = caption(box);
+    const ov = h('div', { class: 'card-zoom' }, row, text ? h('div', { class: 'cz-cap' }, text) : null, h('div', { class: 'cz-hint' }, 'Tap anywhere to close'));
+    const close = (ev) => { ev.preventDefault(); ev.stopPropagation(); ov.classList.add('out'); setTimeout(() => ov.remove(), 160); };
+    ov.addEventListener('click', close);
+    document.body.append(ov);
+  });
+}

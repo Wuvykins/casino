@@ -1,7 +1,7 @@
 // The Hold'em table: seats, chips, action bar, hand loop, opponents' talk. Sits on top of core/poker.js.
 import { wireHurry } from './hurry.js';
 import { h, clear, sleep, modal, toast } from './dom.js';
-import { cardEl, chipStackEl, portraitEl, playerAvatarEl, creditCardEl, chooseDeckBack, askLeave, resultBanner, countTo } from './components.js';
+import { cardEl, chipStackEl, portraitEl, playerAvatarEl, creditCardEl, chooseDeckBack, askLeave, resultBanner, countTo , enableCardZoom } from './components.js';
 import { Hand } from '../core/poker.js';
 import { decide, updateMood, thinkTime, readsFromPersonas } from '../core/ai.js';
 import { evaluate, describe, category } from '../core/evaluator.js';
@@ -214,6 +214,7 @@ export class HoldemTable {
     this.gearBtn = h('button', { class: 'gear-btn', title: 'Settings', onClick: () => { audio.play('tap'); showSettings(this.root, {}, { atTable: true }); } }, icon('gear'));
     this.el.append(this.topbar, this.felt, this.handInfo, this.actionBar, this.nextBar, this.gearBtn, noteButton(this.root));
     this.root.append(this.el);
+    enableCardZoom(this.el, '.holecards, .board, .shown');   // tap your cards, the board or a shown hand to see it big (v225)
     this.unsubBank = bank.onChange(() => countTo(this.topbar.querySelector('.bank-amt'), bank.state.bank, fmt$));
   }
 

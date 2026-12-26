@@ -1,7 +1,7 @@
 // The blackjack table: dealer up top, you in the middle seat, up to two of the family beside you.
 import { wireHurry } from './hurry.js';
 import { h, clear, sleep, modal, toast } from './dom.js';
-import { cardEl, chipStackEl, portraitEl, creditCardEl, chooseDeckBack, CHIP_DENOMS, askLeave, resultBanner, countTo } from './components.js';
+import { cardEl, chipStackEl, portraitEl, creditCardEl, chooseDeckBack, CHIP_DENOMS, askLeave, resultBanner, countTo , enableCardZoom } from './components.js';
 import { Shoe, Round, handValue, isBlackjack, aiDecide, cardValue } from '../core/blackjack.js';
 import { makeRng } from '../core/rng.js';
 import { LUCK, bjLuckyDeal, bjLuckyHit, bjDealerBusts } from '../core/luck.js';
@@ -127,6 +127,8 @@ export class BlackjackTable {
     this.gearBtn = h('button', { class: 'gear-btn', title: 'Settings', onClick: () => { audio.play('tap'); showSettings(this.root, {}, { atTable: true }); } }, icon('gear'));
     this.el.append(this.topbar, this.felt, this.actionBar, this.gearBtn, noteButton(this.root));
     this.root.append(this.el);
+    // tap any hand (or the dealer's) to see it big (v225)
+    enableCardZoom(this.el, '.bj-hand, .bj-dealer', (box) => { const t = box.querySelector('.bj-hand-total, .bj-total'); return [t?.querySelector('.tb-num')?.textContent, t?.querySelector('.tb-cap')?.textContent].filter(Boolean).join(' · '); });
     this.unsubBank = bank.onChange(() => { const b = this.topbar.querySelector('.bank-amt'); if (b) b.textContent = fmt$(bank.state.bank); });
   }
 
