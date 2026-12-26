@@ -62,14 +62,19 @@ async function install() {
   const step = async () => { done++; if (done - lastTold >= 8 || done === total) { lastTold = done; await tell({ type: 'sw-progress', done, total }); } };
   const failed = [];
   await pool(todo, 6, async (f) => {
-    if (await cache.match(f)) return step();   // already fetched by an earlier, interrupted attempt
-    if (old && oldHashes[f] === FILES[f]) { const r = await old.match(f); if (r) { await cache.put(f, r); return step(); } }
+    if (await cache.match(f).catch(() => null)) return step();   // already fetched by an earlier, interrupted attempt
+    if (old && oldHashes[f] === FILES[f]) {
+      try { const r = await old.match(f); if (r) { await cache.put(f, r); return step(); } } catch (_) {}   // couldn't copy it: download it instead
+    }
     for (let attempt = 0; attempt < 3; attempt++) {
       try { const r = await fetch(new Request(f, { cache: 'reload' })); if (r.ok) { await cache.put(f, r); return step(); } } catch (_) {}
     }
     failed.push(f); return step();
   });
-  if (failed.some((f) => MUST.test(f))) throw new Error('update incomplete: ' + failed.join(', '));   // try again next launch
+  if (failed.some((f) => MUST.test(f))) {   // try again next launch, and tell the open game so Settings doesn't just sit on "Getting…"
+    await tell({ type: 'sw-failed', files: failed.length });
+    throw new Error('update incomplete: ' + failed.join(', '));
+  }
   await cache.put(MANIFEST, new Response(JSON.stringify(FILES), { headers: { 'Content-Type': 'application/json' } }));
   await tell({ type: 'sw-ready' });
   await self.skipWaiting();

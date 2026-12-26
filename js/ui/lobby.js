@@ -314,7 +314,20 @@ export function showSettings(root, ctx, opts = {}) {
         if (latest === VERSION) { updateBtn.textContent = 'Up to date ✓'; updateBtn.disabled = false; return; }
         updateBtn.textContent = `Getting ${latest}…`;
         window.__reloadOnUpdate = true;   // app.js restarts into the new build the moment it's ready
-        try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await reg.update(); else location.reload(); } catch (_) { location.reload(); }
+        const sw = navigator.serviceWorker;
+        let reg = null;
+        try { reg = await sw?.getRegistration(); if (reg) await reg.update(); } catch (_) {}
+        if (!reg) { location.reload(); return; }
+        const fail = (msg) => { window.__reloadOnUpdate = false; updateBtn.textContent = msg; updateBtn.disabled = false; };
+        const watch = (w) => w.addEventListener('statechange', () => {
+          if (w.state === 'redundant') fail('Update didn’t finish — tap to try again');
+          if (w.state === 'activated') location.reload();
+        });
+        if (reg.waiting) { watch(reg.waiting); reg.waiting.postMessage('skip-waiting'); }       // downloaded already, just waiting its turn
+        else if (reg.installing) watch(reg.installing);                                           // downloading now: app.js shows progress
+        else { location.reload(); return; }   // nothing new to download: the update is already in, only this screen is old
+        sw.addEventListener('message', (e) => { if (e.data?.type === 'sw-failed') fail('Update didn’t finish — tap to try again'); });
+        setTimeout(() => { if (window.__reloadOnUpdate) fail('Still downloading — close the game and reopen it'); }, 90000);
       } }, 'Check for updates');
       const renderRadio = () => {
         const title = h('div', { class: 'np-title' }), artist = h('div', { class: 'np-artist' });

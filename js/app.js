@@ -276,6 +276,7 @@ if ('serviceWorker' in navigator && window.self === window.top && (location.prot
       if (!pill) { pill = document.createElement('div'); pill.className = 'update-pill'; document.body.append(pill); }
       pill.textContent = `Downloading update… ${Math.round((100 * m.done) / m.total)}% — keep the game open`;
     }
+    if (m.type === 'sw-failed' && pill) { pill.textContent = 'Update didn’t finish — it tries again next time'; setTimeout(() => { pill?.remove(); pill = null; }, 4000); }
     if (m.type === 'sw-ready' && pill) { pill.textContent = 'Update ready'; setTimeout(() => { pill?.remove(); pill = null; }, 2500); }
   });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
